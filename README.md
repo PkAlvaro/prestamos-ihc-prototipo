@@ -100,7 +100,7 @@ análisis de hallazgos.
 | 6 | Botón de confirmar y textos con poco contraste | Botones verdes y grises del texto con contraste AA (solo modo claro). |
 | 7 | «Calculadora científica #1 / #2» separadas | Una sola «Calculadora científica». Es un cambio de datos: aplica a ambas versiones. |
 | 8 | "Hace un momento" en préstamos de horas distintas | La última hora se cuenta en minutos ("hace 20 min"). |
-| 9 | «¿Para qué sirve traspasar?» | "Transferir" pasa a **Pasar a otra persona** (en el menú ⋯), con explicación. |
+| 9 | «¿Para qué sirve traspasar?» | "Transferir" pasa a **Pasar a otra persona**, a la vista junto a Corregir, con explicación. |
 | 10 | Pedido del equipo: avisar a quienes no han devuelto | **Recordar** en cada persona de Vencidos abre un correo individual con el detalle de sus préstamos, con asunto y mensaje editables, revisión antes de enviar y respuesta a cai@caiuc.cl. **Recordar por correo** (arriba) avisa a varios a la vez: **un correo por persona** con todos sus vencidos y la multa total; se elige a quién, se ve el correo tal como llegará y se confirma antes de enviar. En Mailing, *Notificar* pasa por el mismo flujo. El sistema real envía uno por préstamo: llevarlo a producción requiere una plantilla y un endpoint nuevos. |
 | 11 | La ayuda describía el flujo anterior | La ayuda (botón *Ayuda*) se ordena por tarea y explica lo nuevo: buscar personas, poner en espera, corregir, revertir, notas, recordatorios y reportes de inventario. La versión testeada conserva la ayuda original. |
 | 12 | "Movimientos del turno" mostraba en realidad todo lo del día | Se llama **Movimientos de hoy** e indica que se vacía a medianoche (lo anterior queda en Historial). |
