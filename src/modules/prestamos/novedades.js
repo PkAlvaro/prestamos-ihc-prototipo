@@ -199,10 +199,10 @@ export const NOVEDADES_PRESTAMOS = [
     numero: 11,
     grupo: 'General',
     tab: 'escaneo',
-    titulo: 'Más contraste en botones y textos',
+    titulo: 'Contraste AAA en toda la interfaz',
     porque: '«Está como apagada la interfaz.»',
     pista:
-      'Compara el botón verde «Realizar Préstamo» y los textos grises con la versión Testeada.',
+      'Todo texto llega a 7:1, en modo claro y oscuro. Compara «Realizar Préstamo» y los grises con la Testeada.',
     preparar: prepararPrestamoEnCurso,
   },
   {

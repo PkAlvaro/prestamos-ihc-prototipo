@@ -528,25 +528,1570 @@
   animation: toast-in 150ms ease-out;
 }
 
-/* ── Ajuste 11 (testeo): contraste AA en la versión ajustada, modo claro ──
- * Texto blanco sobre emerald-500 queda en ~2,5:1; emerald-700 llega a ~5,5:1.
- * Los grises 300/400 del texto pasan a 500/600 (≥ 4,5:1 sobre blanco). El modo
- * oscuro tiene sus propios colores y no se toca. */
-:root[data-version='ajustada']:not(.dark) .bg-emerald-500,
-:root[data-version='ajustada']:not(.dark) .bg-\[\#16A34A\] {
-  background-color: var(--color-emerald-700);
+/* ── Ajuste 11 (testeo): contraste AAA (7:1) en la versión ajustada ──────
+ * Bloque generado por scripts/contraste/generar.py: no editar a mano. */
+/* >>> AAA generado: ajuste 11 (python3 scripts/contraste/generar.py --escribir) */
+:root[data-version='ajustada']:not(.dark) {
+  --color-cai-gray: #535350;
+  --text-secondary: #535350;
+  --text-muted: #52524f;
+  --color-mod-auspicios: #794804;
+  --color-mod-prestamos: #085f28;
+  --color-mod-votaciones: #443cc8;
+  --color-mod-salas: #055e56;
+  --color-mod-pantallas: #9f1955;
 }
-:root[data-version='ajustada']:not(.dark) .hover\:bg-emerald-600:hover,
-:root[data-version='ajustada']:not(.dark) .hover\:bg-green-700:hover {
+:root[data-version='ajustada'].dark {
+  --color-cai-gray: #b0b0ad;
+  --text-secondary: #b0b0ac;
+  --text-muted: #afafad;
+  --color-mod-auspicios: #cea985;
+  --color-mod-prestamos: #73c082;
+  --color-mod-votaciones: #9faaf8;
+  --color-mod-salas: #7bbbb2;
+  --color-mod-pantallas: #f493b1;
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(.text-amber-500, .text-amber-600, .text-amber-700, .text-amber-800):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  :is(.text-amber-500, .text-amber-600, .text-amber-700, .text-amber-800):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: var(--color-amber-900);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(
+    .text-blue-500,
+    .text-blue-600,
+    .text-blue-600\/50,
+    .text-blue-600\/60,
+    .text-blue-600\/70,
+    .text-blue-700
+  ):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  :is(
+    .text-blue-500,
+    .text-blue-600,
+    .text-blue-600\/50,
+    .text-blue-600\/60,
+    .text-blue-600\/70,
+    .text-blue-700
+  ):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: var(--color-blue-800);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(
+    .text-emerald-400,
+    .text-emerald-500,
+    .text-emerald-600,
+    .text-emerald-600\/50,
+    .text-emerald-600\/70,
+    .text-emerald-700,
+    .text-emerald-800
+  ):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  :is(
+    .text-emerald-400,
+    .text-emerald-500,
+    .text-emerald-600,
+    .text-emerald-600\/50,
+    .text-emerald-600\/70,
+    .text-emerald-700,
+    .text-emerald-800
+  ):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: var(--color-emerald-900);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(.text-gray-300, .text-gray-400, .text-gray-500, .text-gray-600):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  :is(.text-gray-300, .text-gray-400, .text-gray-500, .text-gray-600):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: var(--color-gray-700);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(.text-green-600, .text-green-700):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  :is(.text-green-600, .text-green-700):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: var(--color-green-900);
+}
+:root[data-version='ajustada']:not(.dark)
+  .text-indigo-700:not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  .text-indigo-700:where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: var(--color-indigo-800);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(
+    .text-orange-500,
+    .text-orange-600,
+    .text-orange-700,
+    .text-orange-800,
+    .text-orange-900\/80
+  ):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  :is(
+    .text-orange-500,
+    .text-orange-600,
+    .text-orange-700,
+    .text-orange-800,
+    .text-orange-900\/80
+  ):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: var(--color-orange-900);
+}
+:root[data-version='ajustada']:not(.dark)
+  .text-pink-700:not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  .text-pink-700:where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: var(--color-pink-900);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(.text-red-300, .text-red-400, .text-red-500, .text-red-600, .text-red-700, .text-red-800):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  :is(
+    .text-red-300,
+    .text-red-400,
+    .text-red-500,
+    .text-red-600,
+    .text-red-700,
+    .text-red-800
+  ):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: var(--color-red-900);
+}
+:root[data-version='ajustada']:not(.dark)
+  .text-yellow-700:not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  .text-yellow-700:where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: var(--color-yellow-900);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(.hover\:text-amber-600, .hover\:text-amber-800):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ):hover,
+:root[data-version='ajustada'].dark
+  :is(.hover\:text-amber-600, .hover\:text-amber-800):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ):hover {
+  color: var(--color-amber-900);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(.hover\:text-blue-600, .hover\:text-blue-700):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ):hover,
+:root[data-version='ajustada'].dark
+  :is(.hover\:text-blue-600, .hover\:text-blue-700):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ):hover {
+  color: var(--color-blue-800);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(.hover\:text-emerald-600, .hover\:text-emerald-700, .hover\:text-emerald-800):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ):hover,
+:root[data-version='ajustada'].dark
+  :is(.hover\:text-emerald-600, .hover\:text-emerald-700, .hover\:text-emerald-800):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ):hover {
+  color: var(--color-emerald-900);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(.hover\:text-gray-500, .hover\:text-gray-600):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ):hover,
+:root[data-version='ajustada'].dark
+  :is(.hover\:text-gray-500, .hover\:text-gray-600):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ):hover {
+  color: var(--color-gray-700);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(.hover\:text-orange-600, .hover\:text-orange-700):not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ):hover,
+:root[data-version='ajustada'].dark
+  :is(.hover\:text-orange-600, .hover\:text-orange-700):where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ):hover {
+  color: var(--color-orange-900);
+}
+:root[data-version='ajustada']:not(.dark)
+  .hover\:text-red-500:not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ):hover,
+:root[data-version='ajustada'].dark
+  .hover\:text-red-500:where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ):hover {
+  color: var(--color-red-900);
+}
+:root[data-version='ajustada']:not(.dark)
+  :is(.placeholder\:text-gray-300, .placeholder\:text-gray-400)::placeholder {
+  color: var(--color-gray-700);
+}
+:root[data-version='ajustada']:not(.dark)
+  .text-\[\#16A34A\]:not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  .text-\[\#16A34A\]:where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: #085f28;
+}
+:root[data-version='ajustada']:not(.dark)
+  .text-\[\#888884\]:not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  .text-\[\#888884\]:where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: #535350;
+}
+:root[data-version='ajustada']:not(.dark)
+  .text-\[\#B45309\]:not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  .text-\[\#B45309\]:where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: #873d05;
+}
+:root[data-version='ajustada']:not(.dark)
+  .text-\[\#D97706\]:not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  .text-\[\#D97706\]:where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: #804402;
+}
+:root[data-version='ajustada']:not(.dark)
+  .text-\[\#DC2626\]:not(
+    :where(
+      .bg-cai-black,
+      .bg-cai-black *,
+      .bg-black,
+      .bg-black *,
+      .bg-\[\#1a1a1a\],
+      .bg-\[\#1a1a1a\] *
+    )
+  ),
+:root[data-version='ajustada'].dark
+  .text-\[\#DC2626\]:where(
+    .bg-amber-100,
+    .bg-amber-100 *,
+    .bg-blue-100,
+    .bg-blue-100 *,
+    .bg-emerald-100,
+    .bg-emerald-100 *,
+    .bg-emerald-200,
+    .bg-emerald-200 *,
+    .bg-green-100,
+    .bg-green-100 *,
+    .bg-indigo-100,
+    .bg-indigo-100 *,
+    .bg-orange-100,
+    .bg-orange-100 *,
+    .bg-orange-200,
+    .bg-orange-200 *,
+    .bg-pink-100,
+    .bg-pink-100 *,
+    .bg-red-100,
+    .bg-red-100 *,
+    .bg-yellow-100,
+    .bg-yellow-100 *
+  ) {
+  color: #a31919;
+}
+:root[data-version='ajustada'] .bg-amber-400.text-white {
+  background-color: var(--color-amber-800);
+}
+:root[data-version='ajustada'] .bg-amber-500.text-white {
+  background-color: var(--color-amber-800);
+}
+:root[data-version='ajustada'] .bg-amber-600.text-white {
+  background-color: var(--color-amber-800);
+}
+:root[data-version='ajustada'] .bg-blue-500.text-white {
+  background-color: var(--color-blue-800);
+}
+:root[data-version='ajustada'] .bg-emerald-500.text-white {
   background-color: var(--color-emerald-800);
 }
-:root[data-version='ajustada']:not(.dark) .text-gray-300 {
-  color: var(--color-gray-500);
+:root[data-version='ajustada'] .bg-emerald-600.text-white {
+  background-color: var(--color-emerald-800);
 }
-:root[data-version='ajustada']:not(.dark) .text-gray-400 {
-  color: var(--color-gray-600);
+:root[data-version='ajustada'] .bg-gray-300.text-white {
+  background-color: var(--color-gray-600);
 }
-:root[data-version='ajustada']:not(.dark) .placeholder\:text-gray-300::placeholder,
-:root[data-version='ajustada']:not(.dark) .placeholder\:text-gray-400::placeholder {
-  color: var(--color-gray-500);
+:root[data-version='ajustada'] .bg-gray-400.text-white {
+  background-color: var(--color-gray-600);
 }
+:root[data-version='ajustada'] .bg-indigo-500.text-white {
+  background-color: var(--color-indigo-700);
+}
+:root[data-version='ajustada'] .bg-orange-400.text-white {
+  background-color: var(--color-orange-800);
+}
+:root[data-version='ajustada'] .bg-pink-500.text-white {
+  background-color: var(--color-pink-800);
+}
+:root[data-version='ajustada'] .bg-red-500.text-white {
+  background-color: var(--color-red-800);
+}
+:root[data-version='ajustada'] .bg-red-600.text-white {
+  background-color: var(--color-red-800);
+}
+:root[data-version='ajustada'] .bg-yellow-500.text-white {
+  background-color: var(--color-yellow-900);
+}
+:root[data-version='ajustada'] .hover\:bg-amber-700.text-white:hover,
+:root[data-version='ajustada'] .hover\:bg-amber-700.hover\:text-white:hover {
+  background-color: var(--color-amber-900);
+}
+:root[data-version='ajustada'] .hover\:bg-emerald-600.text-white:hover,
+:root[data-version='ajustada'] .hover\:bg-emerald-600.hover\:text-white:hover {
+  background-color: var(--color-emerald-900);
+}
+:root[data-version='ajustada'] .hover\:bg-emerald-700.text-white:hover,
+:root[data-version='ajustada'] .hover\:bg-emerald-700.hover\:text-white:hover {
+  background-color: var(--color-emerald-900);
+}
+:root[data-version='ajustada'] .hover\:bg-green-700.text-white:hover,
+:root[data-version='ajustada'] .hover\:bg-green-700.hover\:text-white:hover {
+  background-color: var(--color-green-900);
+}
+:root[data-version='ajustada'] .hover\:bg-red-600.text-white:hover,
+:root[data-version='ajustada'] .hover\:bg-red-600.hover\:text-white:hover {
+  background-color: var(--color-red-900);
+}
+:root[data-version='ajustada'] .hover\:bg-red-700.text-white:hover,
+:root[data-version='ajustada'] .hover\:bg-red-700.hover\:text-white:hover {
+  background-color: var(--color-red-900);
+}
+:root[data-version='ajustada'] .bg-\[\#16A34A\].text-white {
+  background-color: #0a662c;
+}
+:root[data-version='ajustada'] .bg-\[var\(--mod-color\)\].text-white {
+  background-color: #0a662c;
+}
+:root[data-version='ajustada'] .text-white\/35,
+:root[data-version='ajustada'] .text-white\/40,
+:root[data-version='ajustada'] .text-white\/45,
+:root[data-version='ajustada'] .text-white\/50 {
+  color: rgb(255 255 255 / 0.6) !important;
+}
+:root[data-version='ajustada'].dark
+  :is(.text-amber-500, .text-amber-600, .text-amber-700, .text-amber-800):not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: var(--color-amber-400);
+}
+:root[data-version='ajustada'].dark
+  :is(
+    .text-blue-500,
+    .text-blue-600,
+    .text-blue-600\/50,
+    .text-blue-600\/60,
+    .text-blue-600\/70,
+    .text-blue-700,
+    .text-blue-800
+  ):not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: var(--color-blue-300);
+}
+:root[data-version='ajustada'].dark
+  :is(
+    .text-emerald-400,
+    .text-emerald-500,
+    .text-emerald-600,
+    .text-emerald-600\/50,
+    .text-emerald-600\/70,
+    .text-emerald-700,
+    .text-emerald-800
+  ):not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: var(--color-emerald-300);
+}
+:root[data-version='ajustada'].dark
+  :is(.text-green-600, .text-green-700):not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: var(--color-green-400);
+}
+:root[data-version='ajustada'].dark
+  .text-indigo-700:not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: var(--color-indigo-300);
+}
+:root[data-version='ajustada'].dark
+  :is(
+    .text-orange-500,
+    .text-orange-600,
+    .text-orange-700,
+    .text-orange-800,
+    .text-orange-900,
+    .text-orange-900\/80
+  ):not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: var(--color-orange-300);
+}
+:root[data-version='ajustada'].dark
+  .text-pink-700:not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: var(--color-pink-300);
+}
+:root[data-version='ajustada'].dark
+  :is(.text-red-400, .text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-900):not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: var(--color-red-300);
+}
+:root[data-version='ajustada'].dark
+  .text-yellow-700:not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: var(--color-yellow-400);
+}
+:root[data-version='ajustada'].dark
+  :is(.hover\:text-amber-600, .hover\:text-amber-800):not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ):hover {
+  color: var(--color-amber-400);
+}
+:root[data-version='ajustada'].dark
+  :is(.hover\:text-blue-600, .hover\:text-blue-700):not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ):hover {
+  color: var(--color-blue-300);
+}
+:root[data-version='ajustada'].dark
+  :is(.hover\:text-emerald-600, .hover\:text-emerald-700, .hover\:text-emerald-800):not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ):hover {
+  color: var(--color-emerald-300);
+}
+:root[data-version='ajustada'].dark
+  :is(.hover\:text-orange-600, .hover\:text-orange-700):not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ):hover {
+  color: var(--color-orange-300);
+}
+:root[data-version='ajustada'].dark
+  .hover\:text-red-500:not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ):hover {
+  color: var(--color-red-300);
+}
+:root[data-version='ajustada'].dark
+  .text-\[\#16A34A\]:not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: #73c082;
+}
+:root[data-version='ajustada'].dark
+  .text-\[\#888884\]:not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: #b0b0ad;
+}
+:root[data-version='ajustada'].dark
+  .text-\[\#B45309\]:not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: #dba385;
+}
+:root[data-version='ajustada'].dark
+  .text-\[\#D97706\]:not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: #e79f66;
+}
+:root[data-version='ajustada'].dark
+  .text-\[\#DC2626\]:not(
+    :where(
+      .bg-amber-100,
+      .bg-amber-100 *,
+      .bg-blue-100,
+      .bg-blue-100 *,
+      .bg-emerald-100,
+      .bg-emerald-100 *,
+      .bg-emerald-200,
+      .bg-emerald-200 *,
+      .bg-green-100,
+      .bg-green-100 *,
+      .bg-indigo-100,
+      .bg-indigo-100 *,
+      .bg-orange-100,
+      .bg-orange-100 *,
+      .bg-orange-200,
+      .bg-orange-200 *,
+      .bg-pink-100,
+      .bg-pink-100 *,
+      .bg-red-100,
+      .bg-red-100 *,
+      .bg-yellow-100,
+      .bg-yellow-100 *
+    )
+  ) {
+  color: #f6958a;
+}
+:root[data-version='ajustada'].dark .bg-cai-yellow .text-cai-black,
+:root[data-version='ajustada'].dark .bg-cai-yellow.text-cai-black {
+  color: var(--color-cai-black);
+}
+:root[data-version='ajustada'].dark .bg-blue-50\/80 {
+  background-color: color-mix(in oklab, var(--color-blue-600) 15%, transparent);
+}
+:root[data-version='ajustada'].dark .bg-emerald-50\/80 {
+  background-color: color-mix(in oklab, var(--color-emerald-600) 15%, transparent);
+}
+:root[data-version='ajustada'].dark .bg-gray-50\/30 {
+  background-color: var(--surface-lt);
+}
+:root[data-version='ajustada'].dark .bg-gray-50\/70 {
+  background-color: var(--surface-lt);
+}
+:root[data-version='ajustada'].dark .bg-indigo-50 {
+  background-color: color-mix(in oklab, var(--color-indigo-600) 15%, transparent);
+}
+:root[data-version='ajustada'].dark .bg-orange-50 {
+  background-color: color-mix(in oklab, var(--color-orange-600) 15%, transparent);
+}
+:root[data-version='ajustada'].dark .bg-orange-50\/50 {
+  background-color: color-mix(in oklab, var(--color-orange-600) 15%, transparent);
+}
+:root[data-version='ajustada'].dark .bg-red-50\/40 {
+  background-color: color-mix(in oklab, var(--color-red-600) 15%, transparent);
+}
+:root[data-version='ajustada'].dark .bg-red-50\/50 {
+  background-color: color-mix(in oklab, var(--color-red-600) 15%, transparent);
+}
+:root[data-version='ajustada'].dark .bg-white\/10 {
+  background-color: var(--surface-card);
+}
+:root[data-version='ajustada'].dark .bg-white\/30 {
+  background-color: var(--surface-card);
+}
+:root[data-version='ajustada'].dark .bg-white\/80 {
+  background-color: var(--surface-card);
+}
+/* <<< AAA generado: ajuste 11 */
