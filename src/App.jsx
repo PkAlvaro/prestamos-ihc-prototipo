@@ -6,8 +6,7 @@ import { ROUTE_PATHS, buildPrestamosPath } from './core/routing'
 import { DemoAuthProvider } from './modules/auth'
 import { PrestamosProvider, PrestamosPage, PrestamosAutorregistroPage } from './modules/prestamos'
 import { GRUPOS_AJUSTES, NOVEDADES_PRESTAMOS } from './modules/prestamos/novedades'
-import { NovedadesProvider } from './novedades'
-import { actualizarEstado } from './novedades/estado'
+import { NovedadesProvider, useNovedades } from './novedades'
 
 function AvisoPrototipo() {
   return (
@@ -20,9 +19,10 @@ function AvisoPrototipo() {
 
 /**
  * Cambios tras el testeo, agrupados por tarea. Cada uno dice qué cambió, por qué
- * (el hallazgo del testeo) y lleva a la pantalla donde se ve, en la versión ajustada.
+ * (el hallazgo del testeo) y abre la pantalla con un ejemplo armado, en la versión ajustada.
  */
 function ListaCambios() {
+  const novedades = useNovedades()
   return (
     <section aria-labelledby="cambios-titulo" className="mt-10">
       <h2
@@ -46,7 +46,7 @@ function ListaCambios() {
                 <li key={n.id}>
                   <Link
                     to={buildPrestamosPath(n.tab)}
-                    onClick={() => actualizarEstado({ modo: 'ajustada' })}
+                    onClick={() => novedades?.iniciarEscenario(n.id)}
                     className="group flex items-start gap-3 px-2 py-2 rounded-lg hover:bg-white transition-colors duration-150"
                   >
                     <span className="mt-0.5 w-6 shrink-0 text-xs font-bold text-mod-prestamos tabular-nums">

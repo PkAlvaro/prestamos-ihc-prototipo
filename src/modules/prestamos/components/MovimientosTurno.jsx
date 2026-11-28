@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { ChevronDown, CornerDownLeft, History, Undo2 } from 'lucide-react'
 import { formatFechaHora } from '../utils/fechas'
-import { MarcaNuevo, useNovedad } from '../../../novedades'
+import { MarcaNuevo, useNovedad, useNovedades } from '../../../novedades'
 
 const hora = iso => (iso ? iso.slice(11, 16) : '')
 const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
@@ -72,8 +72,12 @@ export default function MovimientosTurno({ movimientos = [], onRevertir }) {
   const titulo = deHoy ? 'Movimientos de hoy' : 'Movimientos del turno'
   // Junto a la lista en pantallas anchas va abierto; en las demás va sobre la lista,
   // plegado, para no empujar los préstamos hacia abajo.
+  // Abierto en pantallas anchas, o si se llegó desde el ejemplo de "Movimientos de hoy"
+  const novedades = useNovedades()
   const [abierto, setAbierto] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1536px)').matches
+    () =>
+      novedades?.escenario?.id === 'movimientos-hoy' ||
+      (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1536px)').matches)
   )
   const vigentes = movimientos.filter(m => !m.revertido_por && m.tipo !== 'REVERSION').length
 

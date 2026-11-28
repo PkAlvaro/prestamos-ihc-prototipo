@@ -37,6 +37,7 @@ import AnalisisTab from '../components/AnalisisTab'
 import QRTab from '../components/QRTab'
 import MailingTab from '../components/MailingTab'
 import PrestamosModals from '../components/PrestamosModals'
+import EjemploAjuste from '../components/EjemploAjuste'
 import ContabilidadTab from '../components/ContabilidadTab'
 import AyudaModal from '../components/AyudaModal'
 import { cn } from '../components/ui'
@@ -96,6 +97,7 @@ export default function PrestamosPage({ onBack }) {
   const { prestamosTab, handleBack, navigateToPrestamosTab, currentUser } = ctx
   const { setModuleColor } = useModuleColor()
   const [ayudaAbierta, setAyudaAbierta] = useState(false)
+  const abrirAyuda = React.useCallback(() => setAyudaAbierta(true), [])
 
   useEffect(() => {
     setModuleColor(MOD_COLOR)
@@ -255,7 +257,10 @@ export default function PrestamosPage({ onBack }) {
             </>
           )}
         >
-          <div className="pb-20 lg:pb-0">{renderTab()}</div>
+          <div className="pb-20 lg:pb-0">
+            <EjemploAjuste ctx={ctx} abrirAyuda={abrirAyuda} />
+            {renderTab()}
+          </div>
         </PageLayout>
 
         <PrestamosModals ctx={ctx} />

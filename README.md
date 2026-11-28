@@ -88,7 +88,9 @@ Código: `components/MensajeListaVacia.jsx`.
 
 El Grupo 6 probó el prototipo con 4 participantes (SUS promedio 53,1). En el encabezado del panel,
 **Testeada / Ajustada** alterna entre la versión que se probó y la que incorpora estos ajustes, y
-el botón ✦ muestra u oculta las marcas **Ajuste N** sobre lo que cambió. Los ajustes se numeran
+el botón ✦ muestra u oculta las marcas **Ajuste N** sobre lo que cambió. En el inicio, cada cambio abre
+el panel con un **ejemplo armado** (por ejemplo, la búsqueda «Catalina Pizarro» ya escrita) y una
+línea que dice qué mirar. Los ajustes se numeran
 en el orden en que aparecen en el inicio, agrupados por tarea.
 
 | Ajuste | Grupo | Hallazgo | Qué cambia |

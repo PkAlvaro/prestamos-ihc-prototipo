@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from 'react'
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { actualizarEstado, obtenerEstado, suscribir } from './estado'
 
 const NovedadesContext = createContext(null)
@@ -13,6 +20,9 @@ export function NovedadesProvider({ catalogo, children }) {
   useEffect(() => {
     document.documentElement.dataset.version = estado.modo
   }, [estado.modo])
+  // Ajuste que se abrió desde el inicio: el panel prepara la pantalla con un
+  // ejemplo y muestra qué mirar, hasta que se cierre. Solo en memoria.
+  const [escenario, setEscenario] = useState(null) // { id, preparado } | null
   const value = useMemo(
     () => ({
       catalogo,
@@ -20,8 +30,15 @@ export function NovedadesProvider({ catalogo, children }) {
       marcas: estado.marcas,
       setModo: modo => actualizarEstado({ modo }),
       setMarcas: marcas => actualizarEstado({ marcas }),
+      escenario,
+      iniciarEscenario: id => {
+        actualizarEstado({ modo: 'ajustada' })
+        setEscenario({ id, preparado: false })
+      },
+      marcarPreparado: () => setEscenario(e => e && { ...e, preparado: true }),
+      cerrarEscenario: () => setEscenario(null),
     }),
-    [catalogo, estado]
+    [catalogo, estado, escenario]
   )
   return <NovedadesContext.Provider value={value}>{children}</NovedadesContext.Provider>
 }

@@ -95,18 +95,23 @@ export function usePrestamosActions() {
         ui.prestamosTab === 'escaneo' ||
         ui.activeScannerTab === 'insumo'
       ) {
-        const [insResult, histResult, artsResult, combosResult] = await Promise.allSettled([
-          prestamosApi.listarInsumos(),
-          prestamosApi.listarHistorialEntregas(),
-          prestamosApi.listarArticulos(),
-          prestamosApi.listarCombos(),
-        ])
+        const [insResult, histResult, artsResult, combosResult, activosResult] =
+          await Promise.allSettled([
+            prestamosApi.listarInsumos(),
+            prestamosApi.listarHistorialEntregas(),
+            prestamosApi.listarArticulos(),
+            prestamosApi.listarCombos(),
+            // Ajuste 1: la búsqueda de personas muestra cuántos préstamos activos tiene cada una
+            prestamosApi.listarPrestamosActivos(),
+          ])
         if (insResult.status === 'fulfilled') inventario.setInsumos(insResult.value || [])
         if (histResult.status === 'fulfilled')
           inventario.setHistorialEntregas(histResult.value || [])
         if (artsResult.status === 'fulfilled')
           inventario.setPrestamosArticulos(artsResult.value || [])
         if (combosResult.status === 'fulfilled') inventario.setCombos(combosResult.value || [])
+        if (activosResult.status === 'fulfilled')
+          historial.setPrestamosActivos(activosResult.value || [])
       }
 
       if (ui.prestamosTab === 'activos' || ui.prestamosTab === 'vencidos') {
