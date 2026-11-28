@@ -1,14 +1,11 @@
 import React from 'react'
 import { Package, User } from 'lucide-react'
-import { MarcaNuevo, useNovedad } from '../../../novedades'
 import { AvisoPorRevisar } from './DisponibilidadPorRevisar'
 
 const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
 
 /** Fila de un material sugerido: nombre, código, disponibilidad y, si aplica, por qué coincide. */
-export function FilaMaterial({ art, primero, resaltado = false, onElegir, onResaltar }) {
-  const { activa: conSinonimos } = useNovedad('busqueda-sinonimos')
-  const { activa: conReportes } = useNovedad('diferencia-disponibilidad')
+export function FilaMaterial({ art, resaltado = false, onElegir, onResaltar }) {
   const sinUnidades = art.stock_disponible <= 0
   return (
     <button
@@ -28,12 +25,12 @@ export function FilaMaterial({ art, primero, resaltado = false, onElegir, onResa
         <p
           className={`text-[10px] font-semibold uppercase tracking-wider ${sinUnidades ? 'text-gray-400' : 'text-emerald-600'}`}
         >
-          {conSinonimos && art.codigo && <span className="text-gray-400">{art.codigo} · </span>}
+          {art.codigo && <span className="text-gray-400">{art.codigo} · </span>}
           {sinUnidades
             ? 'Sin unidades libres'
             : `${art.stock_disponible} disponible${art.stock_disponible !== 1 ? 's' : ''}`}
         </p>
-        {conReportes && art.reporte_pendiente && (
+        {art.reporte_pendiente && (
           <div className="mt-1">
             <AvisoPorRevisar articulo={art} compacto />
           </div>
@@ -50,7 +47,6 @@ export function FilaMaterial({ art, primero, resaltado = false, onElegir, onResa
         >
           «{art._coincidencia.buscado}» ={' '}
           {art._coincidencia.tipo === 'alias' ? 'otro nombre' : art._coincidencia.es}
-          {primero && <MarcaNuevo novedad="busqueda-sinonimos" className="ml-1" />}
         </span>
       )}
     </button>
@@ -89,11 +85,11 @@ function FilaPersona({ persona, resaltado, onElegir, onResaltar }) {
   )
 }
 
-function Grupo({ titulo, cantidad, children, marca }) {
+function Grupo({ titulo, cantidad, children }) {
   return (
     <div role="group" aria-label={titulo}>
       <p className="px-5 py-1.5 bg-cai-surface border-b border-cai-border text-[10px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
-        {titulo} ({cantidad}) {marca}
+        {titulo} ({cantidad})
       </p>
       {children}
     </div>
@@ -108,7 +104,7 @@ export const itemsDeBusqueda = (personas, materiales) => [
 
 /**
  * Resultados de la barra principal agrupados en «Personas» (nombre y RUT) y
- * «Materiales» (nombre y disponibilidad), mejora 6. Si lo escrito coincide con
+ * «Materiales» (nombre y disponibilidad), Si lo escrito coincide con
  * ambos, se ven las dos secciones y el encargado elige el registro que corresponde.
  * ↑/↓ mueven el resaltado y Enter elige.
  */
@@ -127,11 +123,7 @@ export default function SugerenciasBusqueda({
       className="absolute top-[100%] left-0 right-0 mt-2 rounded-xl shadow-xl overflow-hidden z-50 bg-white border border-cai-border max-h-[60vh] overflow-y-auto"
     >
       {personas.length > 0 && (
-        <Grupo
-          titulo="Personas"
-          cantidad={personas.length}
-          marca={<MarcaNuevo novedad="busqueda-personas" />}
-        >
+        <Grupo titulo="Personas" cantidad={personas.length}>
           {personas.map((p, i) => (
             <FilaPersona
               key={p.id}
@@ -149,7 +141,6 @@ export default function SugerenciasBusqueda({
             <FilaMaterial
               key={art.id}
               art={art}
-              primero={i === 0}
               resaltado={resaltado === personas.length + i}
               onElegir={onMaterial}
               onResaltar={() => setResaltado(personas.length + i)}

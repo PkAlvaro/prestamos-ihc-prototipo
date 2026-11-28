@@ -9,7 +9,6 @@ import { usePrestamosUI } from '../context/PrestamosUIContext'
 import { mensajeDeError } from '../utils/mensajeDeError'
 import useConfirmacion from './useConfirmacion'
 import { useAuth } from '../../auth'
-import { novedadActiva } from '../../../novedades'
 
 // --- HELPERS PUROS (sin estado) ---
 
@@ -689,22 +688,8 @@ export function usePrestamosActions() {
       const preview = await prestamosApi.previewMulta(prestamo.id)
       if (preview.multa > 0 || prestamo.cobro_arriendo_pendiente) {
         setDevolucionModal({ prestamo, multa: preview.multa })
-      } else if (novedadActiva('resumen-devolucion')) {
-        setResumenDevolucion(prestamo)
       } else {
-        // Versión original: confirmación genérica, sin ficha del préstamo
-        const acepta = await confirmar({
-          titulo: 'Registrar devolución',
-          mensaje: `${prestamo.articulo_nombre} de ${prestamo.estudiante_nombre}. No tiene multa ni cobros pendientes.`,
-          confirmar: 'Devolver',
-        })
-        if (!acepta) return
-        const result = await prestamosApi.devolverPrestamo(prestamo.id, {
-          monto_cobrado: 0,
-          tipo_pago: 'SIN_MULTA',
-        })
-        toast.success(result.mensaje)
-        await loadPrestamosData()
+        setResumenDevolucion(prestamo)
       }
     } catch (e) {
       toast.error('Error al devolver: ' + mensajeDeError(e))
@@ -849,21 +834,6 @@ export function usePrestamosActions() {
 
   // --- ACCIONES DE INVENTARIO ---
 
-  const handleCrearArticulo = async () => {
-    ui.setIsLoading(true)
-    try {
-      await prestamosApi.crearArticulo(inventario.nuevoArticulo)
-      toast.success('Artículo creado exitosamente')
-      inventario.setShowNuevoArticulo(false)
-      inventario.setNuevoArticulo({ nombre: '', categoria: '', descripcion: '', stock_total: 1 })
-      await loadPrestamosData()
-    } catch (e) {
-      toast.error('Error al crear artículo: ' + mensajeDeError(e))
-    } finally {
-      ui.setIsLoading(false)
-    }
-  }
-
   const handleEliminarArticulo = articulo => {
     setArticuloDeleteBlocked(false)
     setDeleteArticuloPending(articulo)
@@ -912,7 +882,7 @@ export function usePrestamosActions() {
     }
   }
 
-  // --- FORMULARIOS VALIDADOS DE INVENTARIO (mejora 5) ---
+  // --- FORMULARIOS VALIDADOS DE INVENTARIO ---
   // Reciben los valores ya validados por <FormularioValidado> y devuelven true si se
   // guardó (el formulario se cierra) o false (queda abierto con lo escrito).
 
@@ -965,7 +935,7 @@ export function usePrestamosActions() {
     }
   }
 
-  // --- DIFERENCIAS DE DISPONIBILIDAD (mejora 4) ---
+  // --- DIFERENCIAS DE DISPONIBILIDAD ---
 
   const [reportarDiferenciaDe, setReportarDiferenciaDe] = useState(null) // articulo | null
   const [revisarReporteDe, setRevisarReporteDe] = useState(null) // articulo | null
@@ -1044,21 +1014,6 @@ export function usePrestamosActions() {
     const nuevoStockTotal = articulo.stock_total + delta
     if (nuevoStockTotal < 0) return
     handleAjustarStockArticulo(articulo, nuevoStockTotal)
-  }
-
-  const handleCrearInsumo = async () => {
-    ui.setIsLoading(true)
-    try {
-      await prestamosApi.crearInsumo(inventario.nuevoInsumo)
-      toast.success('Insumo creado exitosamente')
-      inventario.setShowNuevoInsumo(false)
-      inventario.setNuevoInsumo({ nombre: '', categoria: '', stock_inicial: 0, stock_critico: 5 })
-      await loadPrestamosData()
-    } catch (e) {
-      toast.error('Error al crear insumo: ' + mensajeDeError(e))
-    } finally {
-      ui.setIsLoading(false)
-    }
   }
 
   const handleReponerInsumo = async (id, cantidad) => {
@@ -1164,7 +1119,6 @@ export function usePrestamosActions() {
     handleAbrirTransferir,
     handleConfirmarTransferir,
     // Inventario
-    handleCrearArticulo,
     handleEliminarArticulo,
     confirmEliminarArticulo,
     cancelEliminarArticulo,
@@ -1183,7 +1137,6 @@ export function usePrestamosActions() {
     handleRevisarReporte,
     handleAjustarStockArticulo,
     handleIncrementarStockArticulo,
-    handleCrearInsumo,
     handleReponerInsumo,
     handleEntregarInsumo,
     handleUpdateInsumoStock,

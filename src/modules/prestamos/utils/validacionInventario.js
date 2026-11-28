@@ -1,5 +1,5 @@
 /**
- * Reglas de validación de los formularios de inventario (mejora 5). Cada función
+ * Reglas de validación de los formularios de inventario. Cada función
  * devuelve el mensaje que se muestra junto al campo, o null si el valor es válido.
  * Los valores llegan como texto tal cual se escribieron, para poder distinguir
  * "2,5" o "-1" de un campo vacío.

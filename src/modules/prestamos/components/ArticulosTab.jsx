@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import MensajeListaVacia from './MensajeListaVacia'
 import OtrosNombresModal from './OtrosNombresModal'
 import { AvisoPorRevisar } from './DisponibilidadPorRevisar'
-import { MarcaNuevo, useNovedad } from '../../../novedades'
 import useEscape from '../hooks/useEscape'
 import {
   Package,
@@ -57,9 +56,6 @@ export default function ArticulosTab({ ctx, cn }) {
     setRevisarReporteDe,
   } = ctx
   const [otrosNombresDe, setOtrosNombresDe] = useState(null) // articulo | null
-  const { activa: conSinonimos } = useNovedad('busqueda-sinonimos')
-  const { activa: conValidacion } = useNovedad('validacion-inventario')
-  const { activa: conReportes } = useNovedad('diferencia-disponibilidad')
 
   useEscape(cancelEliminarArticulo, !!deleteArticuloPending)
 
@@ -157,15 +153,12 @@ export default function ArticulosTab({ ctx, cn }) {
       {activeInventoryTab === 'articulos' && (
         <div className="space-y-4">
           <div className="flex justify-end gap-2">
-            {conValidacion && (
-              <button
-                onClick={() => setAgregarExistenciasDe({ nombre: '' })}
-                className="relative px-4 py-2 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-700 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer"
-              >
-                <MarcaNuevo novedad="validacion-inventario" flotante />
-                <PackagePlus className="w-4 h-4" /> Agregar existencias
-              </button>
-            )}
+            <button
+              onClick={() => setAgregarExistenciasDe({ nombre: '' })}
+              className="relative px-4 py-2 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-700 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <PackagePlus className="w-4 h-4" /> Agregar existencias
+            </button>
             <button
               onClick={() => setShowNuevoArticulo(true)}
               className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm"
@@ -181,11 +174,7 @@ export default function ArticulosTab({ ctx, cn }) {
             )}
             <input
               type="text"
-              placeholder={
-                conSinonimos
-                  ? 'Buscar por nombre, código, categoría o como le digan (ej: bata)...'
-                  : 'Buscar por nombre, categoría o descripción...'
-              }
+              placeholder="Buscar por nombre, código, categoría o como le digan (ej: bata)..."
               value={stockSearchQuery}
               onChange={e => setStockSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2.5 bg-white/70 border border-gray-100 rounded-xl text-sm font-medium text-cai-dark placeholder:text-gray-300 focus:outline-none focus:border-emerald-300 focus:ring-2 focus:ring-emerald-500/20 transition-all"
@@ -208,7 +197,7 @@ export default function ArticulosTab({ ctx, cn }) {
             </div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredStock.map((articulo, indice) => (
+            {filteredStock.map(articulo => (
               <div key={articulo.id} className="glass-panel p-5 rounded-[24px] relative">
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -267,9 +256,7 @@ export default function ArticulosTab({ ctx, cn }) {
                         </div>
                       )}
                       <p className="text-xs text-gray-400 font-semibold truncate">
-                        {conSinonimos && articulo.codigo && (
-                          <span className="font-mono">{articulo.codigo} · </span>
-                        )}
+                        {articulo.codigo && <span className="font-mono">{articulo.codigo} · </span>}
                         {articulo.categoria}
                       </p>
                       {articulo._coincidencia && (
@@ -290,30 +277,25 @@ export default function ArticulosTab({ ctx, cn }) {
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
-                {conSinonimos && (
-                  <button
-                    onClick={() => setOtrosNombresDe(articulo)}
-                    className="w-full mb-3 -mt-1 flex items-center gap-1.5 flex-wrap text-left text-[11px] text-gray-500 hover:text-emerald-700 cursor-pointer transition-colors duration-[120ms]"
-                    title="Editar otros nombres con que se busca este artículo"
-                  >
-                    <Tags className="w-3.5 h-3.5 shrink-0" />
-                    {indice === 0 && <MarcaNuevo novedad="busqueda-sinonimos" />}
-                    {articulo.alias?.length ? (
-                      articulo.alias.map(a => (
-                        <span key={a} className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
-                          {a}
-                        </span>
-                      ))
-                    ) : (
-                      <span>Agregar otros nombres</span>
-                    )}
-                  </button>
-                )}
-                {conReportes && (
-                  <div className="mb-3">
-                    <AvisoPorRevisar articulo={articulo} onRevisar={setRevisarReporteDe} />
-                  </div>
-                )}
+                <button
+                  onClick={() => setOtrosNombresDe(articulo)}
+                  className="w-full mb-3 -mt-1 flex items-center gap-1.5 flex-wrap text-left text-[11px] text-gray-500 hover:text-emerald-700 cursor-pointer transition-colors duration-[120ms]"
+                  title="Editar otros nombres con que se busca este artículo"
+                >
+                  <Tags className="w-3.5 h-3.5 shrink-0" />
+                  {articulo.alias?.length ? (
+                    articulo.alias.map(a => (
+                      <span key={a} className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
+                        {a}
+                      </span>
+                    ))
+                  ) : (
+                    <span>Agregar otros nombres</span>
+                  )}
+                </button>
+                <div className="mb-3">
+                  <AvisoPorRevisar articulo={articulo} onRevisar={setRevisarReporteDe} />
+                </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="bg-gray-50/80 rounded-xl p-2.5 text-center border border-gray-100">
                     <div className="flex items-center justify-center gap-1">
@@ -362,13 +344,12 @@ export default function ArticulosTab({ ctx, cn }) {
                     </p>
                   </div>
                 </div>
-                {conReportes && !articulo.reporte_pendiente && (
+                {!articulo.reporte_pendiente && (
                   <button
                     onClick={() => setReportarDiferenciaDe(articulo)}
                     className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 hover:text-orange-700 cursor-pointer transition-colors duration-[120ms]"
                   >
                     <Eye className="w-3.5 h-3.5" /> Reportar diferencia de disponibilidad
-                    {indice === 0 && <MarcaNuevo novedad="diferencia-disponibilidad" />}
                   </button>
                 )}
               </div>

@@ -2,8 +2,9 @@
 
 Prototipo de interfaz del **módulo de Préstamos** del Centro de Alumnos de Ingeniería UC, preparado
 para el curso de Interacción Humano-Computador. Es una copia de la interfaz real que funciona
-**completamente en el navegador, sin servidor y con datos ficticios**, para usarla como base de
-las propuestas de mejora.
+**completamente en el navegador, sin servidor y con datos ficticios**. Las siete decisiones de
+diseño del informe ya están integradas: son la base sobre la que se trabajan las próximas
+propuestas.
 
 ## Qué incluye
 
@@ -16,9 +17,9 @@ las propuestas de mejora.
 - **Autorregistro del estudiante** (`#/prestamos/autorregistro`): el formulario que el
   estudiante abre desde su celular escaneando el QR del mesón.
 
-## Decisiones de diseño implementadas (curso IHC)
+## Decisiones de diseño integradas (curso IHC)
 
-La numeración es la misma del informe. En el inicio cada decisión tiene su tarjeta con "Probar".
+La numeración es la misma del informe.
 
 ### Decisión 1. Retomar los registros pendientes de verificación
 Si quien está en el mesón tiene que esperar (el código de verificación de su correo, fue a buscar
@@ -79,36 +80,9 @@ Código: `components/SugerenciasBusqueda.jsx`, `personasSugeridas` en `hooks/use
 ### Decisión 7. Diferenciar una lista vacía de una que todavía está cargando
 Mientras se cargan los préstamos se ve **Cargando préstamos...**. Al terminar se muestran los
 registros, o **No hay préstamos activos** si no hay ninguno (o *Sin resultados para esa búsqueda* si
-se estaba filtrando). Si la conexión falla, se avisa y se ofrece **Reintentar**. En modo Original se
-ve el problema detectado en la Entrega 1: la lista dice "No hay préstamos activos" mientras todavía
-carga. La guía de esta decisión trae botones para simular una carga lenta, una lista realmente
-vacía y una falla de conexión.
+se estaba filtrando). Si la conexión falla, se avisa y se ofrece **Reintentar**.
 
-Código: `components/MensajeListaVacia.jsx`, simulación de red en `src/novedades/estado.js`.
-
-## Para quien revisa
-
-La página de inicio lista las mejoras. **Probar** abre cada una con la pantalla ya preparada y una
-guía *Prueba esto* (con enlace a la siguiente). En el encabezado del panel:
-
-- **Original / Mejoras** alterna entre la interfaz como es hoy y la con mejoras, para comparar.
-- ✦ muestra u oculta las marcas **Nuevo N** sobre cada elemento agregado (N = número de la decisión).
-
-## Agregar una mejora
-
-La vitrina (`src/novedades/`) es genérica; cada mejora se declara una sola vez:
-
-1. Agrega una entrada a `src/modules/prestamos/novedades.js` con `id`, `numero` (el de la decisión
-   en el informe, o `null` si no está en el informe, y entonces no se muestra), `titulo`,
-   `problema`, `solucion`, `icono`, `ruta`, `pasos` y, opcionalmente, `preparar(ctx)` para dejar
-   la pantalla lista (recibe el estado del panel; devuelve `false` si aún faltan datos). Con eso ya
-   aparece su tarjeta en el inicio y su guía.
-2. En la UI, envuelve lo nuevo para que el modo Original lo oculte:
-   - `<SoloConMejora novedad="id" original={…lo de antes}>…</SoloConMejora>`, o
-   - `const { activa } = useNovedad('id')` dentro de un componente o hook, o
-   - `novedadActiva('id')` fuera de React (handlers, API simulada).
-3. Marca el elemento con `<MarcaNuevo novedad="id" />` (agrega `flotante` para pegarlo a la
-   esquina de un contenedor `relative`).
+Código: `components/MensajeListaVacia.jsx`.
 
 ## Qué está simulado
 

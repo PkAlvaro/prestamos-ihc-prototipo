@@ -16,9 +16,8 @@ import {
 import InsumoRow from './InsumoRow'
 import useSubmitGuard from '../hooks/useSubmitGuard'
 import AtencionesEnEspera, { PonerEnEsperaBoton } from './AtencionesEnEspera'
-import SugerenciasBusqueda, { FilaMaterial, itemsDeBusqueda } from './SugerenciasBusqueda'
+import SugerenciasBusqueda, { itemsDeBusqueda } from './SugerenciasBusqueda'
 import { AvisoPorRevisar } from './DisponibilidadPorRevisar'
-import { MarcaNuevo, useNovedad } from '../../../novedades'
 
 const CameraScanner = lazy(() => import('./CameraScanner'))
 
@@ -74,15 +73,8 @@ export default function EscaneoTab({ ctx, cn }) {
   } = ctx
 
   const totalUnidades = articulosEscaneados.reduce((sum, a) => sum + a.cantidad, 0)
-  // Mejora 1: en la versión original solo existía la espera del código de verificación
-  const { activa: puedePonerEnEspera } = useNovedad('atenciones-espera')
-  const { activa: busquedaPersonas } = useNovedad('busqueda-personas')
-  const { activa: conReportes } = useNovedad('diferencia-disponibilidad')
-  // Mejora 6: resultados de personas y materiales navegables con ↑/↓ y Enter
-  const itemsBusqueda = itemsDeBusqueda(
-    busquedaPersonas ? personasSugeridas : [],
-    filteredSuggestions
-  )
+  // Resultados de personas y materiales navegables con ↑/↓ y Enter
+  const itemsBusqueda = itemsDeBusqueda(personasSugeridas, filteredSuggestions)
   const [resaltado, setResaltado] = useState(0)
   React.useEffect(() => setResaltado(0), [personasSugeridas, filteredSuggestions])
   const elegirItem = item =>
@@ -167,9 +159,7 @@ export default function EscaneoTab({ ctx, cn }) {
           <div className="mb-6">
             <div className="flex items-center justify-between gap-3 mb-2">
               <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
-                {busquedaPersonas
-                  ? 'Escaneo universal (TUC, persona o material)'
-                  : 'Escaneo Universal (TUC o nombre de artículo)'}
+                Escaneo universal (TUC, persona o material)
               </label>
               <button
                 onClick={handleAbrirIngresoManual}
@@ -192,7 +182,7 @@ export default function EscaneoTab({ ctx, cn }) {
                   }}
                   onKeyDown={async e => {
                     if (showConsentModal || !smartInput) return
-                    const conLista = busquedaPersonas && showSuggestions && itemsBusqueda.length > 0
+                    const conLista = showSuggestions && itemsBusqueda.length > 0
                     if (conLista && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
                       e.preventDefault()
                       const paso = e.key === 'ArrowDown' ? 1 : -1
@@ -202,20 +192,13 @@ export default function EscaneoTab({ ctx, cn }) {
                     if (e.key !== 'Enter') return
                     if (conLista) {
                       elegirItem(itemsBusqueda[Math.min(resaltado, itemsBusqueda.length - 1)])
-                    } else if (showSuggestions && filteredSuggestions.length > 0) {
-                      // Hay sugerencias de artículo: abrir el selector de cantidad de la primera
-                      handleSuggestionClick(filteredSuggestions[0])
                     } else {
                       // Usar RUT normalizado si está disponible, sino enviar input original
                       const searchValue = searchRutNormalizado || smartInput
                       await handleScan(searchValue)
                     }
                   }}
-                  placeholder={
-                    busquedaPersonas
-                      ? 'Escanea TUC, o busca una persona (nombre o RUT) o un material…'
-                      : 'Escanea TUC, busca un artículo o ingresa RUT manual...'
-                  }
+                  placeholder="Escanea TUC, o busca una persona (nombre o RUT) o un material…"
                   className={`flex-1 px-5 py-4 bg-white/50 rounded-xl outline-none focus:bg-white focus:ring-2 text-base font-semibold transition-all placeholder:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed ${
                     searchRutNormalizado
                       ? 'border-2 border-emerald-300 focus:border-emerald-400 focus:ring-emerald-500/20'
@@ -240,28 +223,16 @@ export default function EscaneoTab({ ctx, cn }) {
                   </div>
                 )}
               </div>
-              {showSuggestions &&
-                (busquedaPersonas ? (
-                  <SugerenciasBusqueda
-                    personas={personasSugeridas}
-                    materiales={filteredSuggestions}
-                    resaltado={resaltado}
-                    setResaltado={setResaltado}
-                    onPersona={handleSeleccionarPersona}
-                    onMaterial={handleSuggestionClick}
-                  />
-                ) : (
-                  <div className="absolute top-[100%] left-0 right-0 mt-2 rounded-xl shadow-xl overflow-hidden z-50 bg-white border border-cai-border">
-                    {filteredSuggestions.map((art, indice) => (
-                      <FilaMaterial
-                        key={art.id}
-                        art={art}
-                        primero={indice === 0}
-                        onElegir={handleSuggestionClick}
-                      />
-                    ))}
-                  </div>
-                ))}
+              {showSuggestions && (
+                <SugerenciasBusqueda
+                  personas={personasSugeridas}
+                  materiales={filteredSuggestions}
+                  resaltado={resaltado}
+                  setResaltado={setResaltado}
+                  onPersona={handleSeleccionarPersona}
+                  onMaterial={handleSuggestionClick}
+                />
+              )}
               {pendingArticulo && (
                 <div className="absolute top-[100%] left-0 right-0 mt-2 rounded-xl shadow-xl z-50 bg-white border border-cai-border p-4">
                   <div className="flex items-center justify-between gap-3 mb-3">
@@ -284,7 +255,7 @@ export default function EscaneoTab({ ctx, cn }) {
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  {conReportes && pendingArticulo.reporte_pendiente && (
+                  {pendingArticulo.reporte_pendiente && (
                     <div className="mb-3">
                       <AvisoPorRevisar articulo={pendingArticulo} />
                     </div>
@@ -340,7 +311,7 @@ export default function EscaneoTab({ ctx, cn }) {
                       </button>
                     </div>
                   )}
-                  {conReportes && !pendingArticulo.reporte_pendiente && (
+                  {!pendingArticulo.reporte_pendiente && (
                     <button
                       type="button"
                       onClick={() => {
@@ -350,7 +321,6 @@ export default function EscaneoTab({ ctx, cn }) {
                       className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-orange-700 cursor-pointer transition-colors duration-[120ms]"
                     >
                       <Eye className="w-3.5 h-3.5" /> Reportar diferencia de disponibilidad
-                      <MarcaNuevo novedad="diferencia-disponibilidad" />
                     </button>
                   )}
                 </div>
@@ -446,8 +416,7 @@ export default function EscaneoTab({ ctx, cn }) {
               )}
             </div>
           </div>
-          {(listoParaPrestar ||
-            (puedePonerEnEspera && (estudianteEscaneado || articulosEscaneados.length > 0))) && (
+          {(estudianteEscaneado || articulosEscaneados.length > 0) && (
             <div className="flex gap-2 mb-4 sticky top-2 z-10">
               {listoParaPrestar && (
                 <button
@@ -458,11 +427,9 @@ export default function EscaneoTab({ ctx, cn }) {
                   {`Realizar Préstamo (${totalUnidades})`}
                 </button>
               )}
-              {puedePonerEnEspera && (
-                <div className={listoParaPrestar ? 'w-44 sm:w-52 shrink-0' : 'flex-1'}>
-                  <PonerEnEsperaBoton onMinimizar={handleMinimizarAtencion} disabled={busy} />
-                </div>
-              )}
+              <div className={listoParaPrestar ? 'w-44 sm:w-52 shrink-0' : 'flex-1'}>
+                <PonerEnEsperaBoton onMinimizar={handleMinimizarAtencion} disabled={busy} />
+              </div>
             </div>
           )}
           {estudianteEscaneado && estudianteFines.length > 0 && (

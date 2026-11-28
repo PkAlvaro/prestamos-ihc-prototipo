@@ -1,7 +1,6 @@
 import React from 'react'
 import { AlertTriangle } from 'lucide-react'
 import FormularioValidado from './FormularioValidado'
-import { MarcaNuevo } from '../../../novedades'
 import {
   validarNombre,
   validarCantidad,
@@ -12,12 +11,10 @@ import {
 } from '../utils/validacionInventario'
 
 /*
- * Formularios de inventario con validación por campo (mejora 5). Todos usan
+ * Formularios de inventario con validación por campo. Todos usan
  * <FormularioValidado>: cada campo dice qué le falta y lo escrito se conserva.
  * Existencias: enteros ≥ 0. Lo que se agrega o repone: enteros > 0.
  */
-
-const marca = <MarcaNuevo novedad="validacion-inventario" />
 
 const sinTildes = s =>
   String(s ?? '')
@@ -39,7 +36,6 @@ export function NuevoArticuloForm({ materiales, onEnviar, onCerrar, onAgregarExi
   return (
     <FormularioValidado
       titulo="Nuevo artículo"
-      marca={marca}
       textoEnviar="Crear artículo"
       valoresIniciales={{ stock_total: '1' }}
       onEnviar={onEnviar}
@@ -107,7 +103,6 @@ export function AgregarExistenciasForm({ materiales, nombreInicial = '', onEnvia
   return (
     <FormularioValidado
       titulo="Agregar existencias"
-      marca={marca}
       textoEnviar="Agregar"
       valoresIniciales={{ material: nombreInicial }}
       onCerrar={onCerrar}
@@ -147,7 +142,6 @@ export function AjustarStockForm({ articulo, onEnviar, onCerrar }) {
   return (
     <FormularioValidado
       titulo="Ajustar stock"
-      marca={marca}
       ancho="max-w-xs"
       valoresIniciales={{ stock_total: String(articulo.stock_total) }}
       onCerrar={onCerrar}
@@ -183,7 +177,6 @@ export function NuevoInsumoForm({ onEnviar, onCerrar }) {
   return (
     <FormularioValidado
       titulo="Nuevo insumo"
-      marca={marca}
       textoEnviar="Crear insumo"
       valoresIniciales={{ stock_inicial: '0', stock_critico: '5' }}
       onEnviar={onEnviar}
@@ -224,7 +217,6 @@ export function ReponerInsumoForm({ insumo, onEnviar, onCerrar }) {
   return (
     <FormularioValidado
       titulo="Reponer stock"
-      marca={marca}
       ancho="max-w-xs"
       textoEnviar="Reponer"
       valoresIniciales={{ cantidad: '1' }}

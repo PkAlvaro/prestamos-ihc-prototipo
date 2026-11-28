@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { AlertTriangle, X } from 'lucide-react'
 import { QRCode } from 'react-qr-code'
 import { CARRERAS } from '../constants'
@@ -17,7 +17,6 @@ import DevolverLoteModal from './DevolverLoteModal'
 import ConfirmDialog from './ConfirmDialog'
 import ConfirmarDevolucionModal from './ConfirmarDevolucionModal'
 import { PonerEnEsperaBoton } from './AtencionesEnEspera'
-import { SoloConMejora, useNovedad } from '../../../novedades'
 import {
   NuevoArticuloForm,
   AgregarExistenciasForm,
@@ -26,8 +25,6 @@ import {
   ReponerInsumoForm,
 } from './FormulariosInventario'
 import { ReportarDiferenciaForm, RevisarReporteModal } from './DisponibilidadPorRevisar'
-
-const normalizeStr = s => (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
 const INPUT_CLS =
   'w-full bg-cai-surface border border-cai-border rounded-xl py-3 px-4 text-sm font-semibold text-cai-black outline-none transition-shadow duration-[120ms]'
@@ -45,31 +42,7 @@ export default function PrestamosModals({ ctx }) {
   const { devolucionModal, setDevolucionModal, handleConfirmarDevolucion } = ctx
   const [carreraOtro, setCarreraOtro] = useState(false)
   const [busy, guard] = useSubmitGuard()
-  // Mejora 5: formularios que explican qué falta en cada campo (si no, los originales)
-  const { activa: conValidacion } = useNovedad('validacion-inventario')
   const materiales = ctx.prestamosArticulos ?? []
-
-  // El botón de crear solo se habilita con datos válidos (en vez de avisar tras el clic).
-  const { nuevoArticulo: art, nuevoInsumo: ins } = ctx
-  const articuloValido =
-    !!art?.nombre?.trim() && Number.isInteger(art.stock_total) && art.stock_total >= 1
-  const insumoValido =
-    !!ins?.nombre?.trim() &&
-    !!ins?.categoria?.trim() &&
-    Number.isInteger(ins.stock_inicial) &&
-    ins.stock_inicial >= 0
-
-  const articuloSimilar = useMemo(() => {
-    const q = normalizeStr(ctx.nuevoArticulo?.nombre)
-    if (q.length < 3) return null
-    const articulos = ctx.prestamosArticulos ?? []
-    return (
-      articulos.find(a => {
-        const norm = normalizeStr(a.nombre)
-        return norm !== q && (norm.includes(q) || q.includes(norm))
-      }) ?? null
-    )
-  }, [ctx.nuevoArticulo?.nombre, ctx.prestamosArticulos])
 
   useEffect(() => {
     if (!ctx.showConsentModal) setCarreraOtro(false)
@@ -89,23 +62,14 @@ export default function PrestamosModals({ ctx }) {
   const {
     showNuevoArticulo,
     setShowNuevoArticulo,
-    nuevoArticulo,
-    setNuevoArticulo,
     ajustarStockArticulo,
     setAjustarStockArticulo,
-    ajustarStockValor,
     setAjustarStockValor,
-    handleCrearArticulo,
     handleAjustarStockArticulo,
     showNuevoInsumo,
     setShowNuevoInsumo,
-    nuevoInsumo,
-    setNuevoInsumo,
-    handleCrearInsumo,
     showReponerInsumo,
     setShowReponerInsumo,
-    reponerCantidad,
-    setReponerCantidad,
     handleReponerInsumo,
     showConsentModal,
     setShowConsentModal,
@@ -179,7 +143,7 @@ export default function PrestamosModals({ ctx }) {
         />
       )}
       {/* Modal Nuevo Artículo */}
-      {showNuevoArticulo && conValidacion && (
+      {showNuevoArticulo && (
         <NuevoArticuloForm
           materiales={materiales}
           onEnviar={ctx.handleCrearArticuloConDatos}
@@ -217,261 +181,26 @@ export default function PrestamosModals({ ctx }) {
           onCerrar={() => ctx.setRevisarReporteDe(null)}
         />
       )}
-      {showNuevoArticulo && !conValidacion && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl bg-white border border-cai-border">
-            <div className="p-6 flex justify-between items-center bg-cai-surface border-b border-cai-border">
-              <h3 className="font-bold text-lg text-cai-black">Nuevo Artículo</h3>
-              <CloseBtn onClick={() => setShowNuevoArticulo(false)} />
-            </div>
-            <div className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">
-                  Nombre
-                </label>
-                <input
-                  type="text"
-                  value={nuevoArticulo.nombre}
-                  onChange={e => setNuevoArticulo({ ...nuevoArticulo, nombre: e.target.value })}
-                  className={INPUT_CLS}
-                  placeholder="Ej: Calculadora Casio"
-                  onFocus={e => (e.target.style.boxShadow = '0 0 0 2px rgba(22,163,74,0.3)')}
-                  onBlur={e => (e.target.style.boxShadow = 'none')}
-                />
-                {articuloSimilar && (
-                  <div className="mt-2 flex items-start gap-2 rounded-lg p-2.5 bg-[#F59E0B1A] border border-[#F59E0B59]">
-                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#D97706]" />
-                    <p className="text-xs font-semibold text-[#D97706]">
-                      Ya existe un artículo similar:{' '}
-                      <span className="font-bold">&ldquo;{articuloSimilar.nombre}&rdquo;</span>. ¿Te
-                      refieres a ese? Si es el mismo, usa &ldquo;Ajustar Stock&rdquo; en vez de
-                      crear uno nuevo.
-                    </p>
-                  </div>
-                )}
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">
-                  Categoría
-                </label>
-                <input
-                  type="text"
-                  value={nuevoArticulo.categoria}
-                  onChange={e => setNuevoArticulo({ ...nuevoArticulo, categoria: e.target.value })}
-                  className={INPUT_CLS}
-                  placeholder="Ej: Calculadora"
-                  onFocus={e => (e.target.style.boxShadow = '0 0 0 2px rgba(22,163,74,0.3)')}
-                  onBlur={e => (e.target.style.boxShadow = 'none')}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">
-                  Descripción
-                </label>
-                <input
-                  type="text"
-                  value={nuevoArticulo.descripcion}
-                  onChange={e =>
-                    setNuevoArticulo({ ...nuevoArticulo, descripcion: e.target.value })
-                  }
-                  className={INPUT_CLS}
-                  placeholder="Opcional"
-                  onFocus={e => (e.target.style.boxShadow = '0 0 0 2px rgba(22,163,74,0.3)')}
-                  onBlur={e => (e.target.style.boxShadow = 'none')}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">
-                  Stock Inicial
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  value={nuevoArticulo.stock_total}
-                  onChange={e =>
-                    setNuevoArticulo({
-                      ...nuevoArticulo,
-                      stock_total: e.target.value === '' ? '' : parseInt(e.target.value, 10),
-                    })
-                  }
-                  className={INPUT_CLS}
-                  onFocus={e => (e.target.style.boxShadow = '0 0 0 2px rgba(22,163,74,0.3)')}
-                  onBlur={e => (e.target.style.boxShadow = 'none')}
-                />
-              </div>
-              <button
-                onClick={guard(handleCrearArticulo)}
-                disabled={busy || !articuloValido}
-                className="w-full py-3.5 mt-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-colors cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Crear Artículo
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Modal Ajustar Stock de Artículo: control total (subir, bajar o fijar un valor) */}
-      {ajustarStockArticulo && conValidacion && (
+      {ajustarStockArticulo && (
         <AjustarStockForm
           articulo={ajustarStockArticulo}
           onEnviar={handleAjustarStockArticulo}
           onCerrar={() => setAjustarStockArticulo(null)}
         />
       )}
-      {ajustarStockArticulo &&
-        !conValidacion &&
-        (() => {
-          const prestados = ajustarStockArticulo.stock_total - ajustarStockArticulo.stock_disponible
-          const valorInvalido =
-            !Number.isFinite(ajustarStockValor) ||
-            ajustarStockValor < 0 ||
-            ajustarStockValor < prestados
-          return (
-            <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="rounded-2xl w-full max-w-xs overflow-hidden shadow-2xl bg-white border border-cai-border">
-                <div className="p-6 flex justify-between items-center bg-cai-surface border-b border-cai-border">
-                  <h3 className="font-bold text-lg text-cai-black">Ajustar Stock</h3>
-                  <CloseBtn onClick={() => setAjustarStockArticulo(null)} />
-                </div>
-                <div className="p-6 space-y-4">
-                  <div className="text-center">
-                    <p className="text-sm font-semibold text-cai-dark">
-                      {ajustarStockArticulo.nombre}
-                    </p>
-                    {prestados > 0 && (
-                      <p className="text-xs text-gray-400 mt-0.5">
-                        {prestados} prestado{prestados !== 1 ? 's' : ''} ahora mismo
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-gray-400 uppercase text-center mb-2">
-                      Stock total
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setAjustarStockValor(v => Math.max((v || 0) - 1, 0))}
-                        className="w-12 h-12 shrink-0 flex items-center justify-center bg-cai-surface border border-cai-border rounded-xl text-2xl font-black text-cai-dark hover:bg-gray-100 transition-colors cursor-pointer active:scale-95"
-                      >
-                        −
-                      </button>
-                      <input
-                        type="number"
-                        value={ajustarStockValor}
-                        onChange={e => setAjustarStockValor(parseInt(e.target.value))}
-                        className="w-full bg-cai-surface border border-cai-border rounded-xl p-4 text-[30px] font-black text-cai-black outline-none transition-shadow duration-[120ms] text-center"
-                        min="0"
-                        onFocus={e => (e.target.style.boxShadow = '0 0 0 2px rgba(22,163,74,0.3)')}
-                        onBlur={e => (e.target.style.boxShadow = 'none')}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setAjustarStockValor(v => (v || 0) + 1)}
-                        className="w-12 h-12 shrink-0 flex items-center justify-center bg-cai-surface border border-cai-border rounded-xl text-2xl font-black text-cai-dark hover:bg-gray-100 transition-colors cursor-pointer active:scale-95"
-                      >
-                        +
-                      </button>
-                    </div>
-                    {ajustarStockValor < prestados && (
-                      <p className="mt-2 text-xs font-semibold text-red-500 text-center">
-                        No puede ser menor a {prestados}: hay {prestados} unidad
-                        {prestados !== 1 ? 'es' : ''} prestada{prestados !== 1 ? 's' : ''} ahora.
-                      </p>
-                    )}
-                  </div>
-                  <button
-                    disabled={valorInvalido}
-                    onClick={() =>
-                      handleAjustarStockArticulo(ajustarStockArticulo, ajustarStockValor)
-                    }
-                    className="w-full py-3.5 mt-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors cursor-pointer active:scale-[0.98]"
-                  >
-                    Guardar
-                  </button>
-                </div>
-              </div>
-            </div>
-          )
-        })()}
 
       {/* Modal Nuevo Insumo */}
-      {showNuevoInsumo && conValidacion && (
+      {showNuevoInsumo && (
         <NuevoInsumoForm
           onEnviar={ctx.handleCrearInsumoConDatos}
           onCerrar={() => setShowNuevoInsumo(false)}
         />
       )}
-      {showNuevoInsumo && !conValidacion && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl bg-white border border-cai-border">
-            <div className="p-6 flex justify-between items-center bg-cai-surface border-b border-cai-border">
-              <h3 className="font-bold text-lg text-cai-black">Nuevo Insumo</h3>
-              <CloseBtn onClick={() => setShowNuevoInsumo(false)} />
-            </div>
-            <div className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">
-                  Nombre
-                </label>
-                <input
-                  type="text"
-                  value={nuevoInsumo.nombre}
-                  onChange={e => setNuevoInsumo({ ...nuevoInsumo, nombre: e.target.value })}
-                  className={INPUT_CLS}
-                  placeholder="Ej: Destacador"
-                  onFocus={e => (e.target.style.boxShadow = '0 0 0 2px rgba(22,163,74,0.3)')}
-                  onBlur={e => (e.target.style.boxShadow = 'none')}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">
-                  Categoría
-                </label>
-                <input
-                  type="text"
-                  value={nuevoInsumo.categoria}
-                  onChange={e => setNuevoInsumo({ ...nuevoInsumo, categoria: e.target.value })}
-                  className={INPUT_CLS}
-                  placeholder="Ej: Librería"
-                  onFocus={e => (e.target.style.boxShadow = '0 0 0 2px rgba(22,163,74,0.3)')}
-                  onBlur={e => (e.target.style.boxShadow = 'none')}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">
-                  Stock Inicial
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={nuevoInsumo.stock_inicial}
-                  onChange={e =>
-                    setNuevoInsumo({
-                      ...nuevoInsumo,
-                      stock_inicial: e.target.value === '' ? '' : parseInt(e.target.value, 10),
-                    })
-                  }
-                  className={INPUT_CLS}
-                  onFocus={e => (e.target.style.boxShadow = '0 0 0 2px rgba(22,163,74,0.3)')}
-                  onBlur={e => (e.target.style.boxShadow = 'none')}
-                />
-              </div>
-              <button
-                onClick={guard(handleCrearInsumo)}
-                disabled={busy || !insumoValido}
-                className="w-full py-3.5 mt-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-colors cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Crear Insumo
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Modal Reponer Insumo */}
-      {showReponerInsumo && conValidacion && (
+      {showReponerInsumo && (
         <ReponerInsumoForm
           insumo={
             (ctx.insumos ?? []).find(i => i.id === showReponerInsumo) ?? {
@@ -483,38 +212,6 @@ export default function PrestamosModals({ ctx }) {
           onEnviar={handleReponerInsumo}
           onCerrar={() => setShowReponerInsumo(null)}
         />
-      )}
-      {showReponerInsumo && !conValidacion && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="rounded-2xl w-full max-w-xs overflow-hidden shadow-2xl bg-white border border-cai-border">
-            <div className="p-6 flex justify-between items-center bg-cai-surface border-b border-cai-border">
-              <h3 className="font-bold text-lg text-cai-black">Reponer Stock</h3>
-              <CloseBtn onClick={() => setShowReponerInsumo(null)} />
-            </div>
-            <div className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase text-center mb-2">
-                  Cantidad a añadir
-                </label>
-                <input
-                  type="number"
-                  value={reponerCantidad}
-                  onChange={e => setReponerCantidad(parseInt(e.target.value))}
-                  className="w-full bg-cai-surface border border-cai-border rounded-xl p-4 text-[30px] font-black text-cai-black outline-none transition-shadow duration-[120ms] text-center"
-                  min="1"
-                  onFocus={e => (e.target.style.boxShadow = '0 0 0 2px rgba(22,163,74,0.3)')}
-                  onBlur={e => (e.target.style.boxShadow = 'none')}
-                />
-              </div>
-              <button
-                onClick={() => handleReponerInsumo(showReponerInsumo, reponerCantidad)}
-                className="w-full py-3.5 mt-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-colors cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Confirmar
-              </button>
-            </div>
-          </div>
-        </div>
       )}
 
       {/* Modal Consentimiento */}
@@ -789,14 +486,9 @@ export default function PrestamosModals({ ctx }) {
                   >
                     Aceptar Términos y Enviar Código
                   </button>
-                  <SoloConMejora novedad="atenciones-espera">
-                    <div className="w-44 shrink-0">
-                      <PonerEnEsperaBoton
-                        onMinimizar={ctx.handleMinimizarAtencion}
-                        disabled={busy}
-                      />
-                    </div>
-                  </SoloConMejora>
+                  <div className="w-44 shrink-0">
+                    <PonerEnEsperaBoton onMinimizar={ctx.handleMinimizarAtencion} disabled={busy} />
+                  </div>
                 </div>
               </>
             )}

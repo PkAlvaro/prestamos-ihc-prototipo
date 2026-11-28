@@ -12,7 +12,6 @@ import { usePrestamosUI } from '../context/PrestamosUIContext'
 import { usePrestamosActions } from './usePrestamosActions'
 import { mensajeDeError } from '../utils/mensajeDeError'
 import { terminosAlternativos, explicarCoincidencia } from '../utils/sinonimos'
-import { useNovedad } from '../../../novedades'
 
 const normalizeSearch = str => (str ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -22,14 +21,6 @@ export function usePrestamosPageState(onBack) {
   const { tab } = useParams()
 
   const { currentUser } = useAuth()
-  // Mejora 2: sin ella, la búsqueda solo mira nombre y categoría (como el sistema original)
-  const { activa: sinonimosActiva } = useNovedad('busqueda-sinonimos')
-  // Mejora 6: la barra principal también busca personas por nombre o RUT
-  const { activa: busquedaPersonas } = useNovedad('busqueda-personas')
-  // Mejora 4: se puede elegir por nombre un material sin unidades libres para reportarlo
-  const { activa: conReportes } = useNovedad('diferencia-disponibilidad')
-  const explicar = (consulta, articulo) =>
-    sinonimosActiva ? explicarCoincidencia(consulta, articulo) : null
 
   const {
     prestamosTab,
@@ -149,7 +140,6 @@ export function usePrestamosPageState(onBack) {
     setTransferirModal,
     handleAbrirTransferir,
     handleConfirmarTransferir,
-    handleCrearArticulo,
     handleEliminarArticulo,
     confirmEliminarArticulo,
     cancelEliminarArticulo,
@@ -168,7 +158,6 @@ export function usePrestamosPageState(onBack) {
     handleRevisarReporte,
     handleAjustarStockArticulo,
     handleIncrementarStockArticulo,
-    handleCrearInsumo,
     handleReponerInsumo,
     handleUpdateInsumoStock,
   } = usePrestamosActions()
@@ -447,7 +436,7 @@ export function usePrestamosPageState(onBack) {
       }
     }, 350)
     return () => clearTimeout(timer)
-  }, [stockSearchQuery, sinonimosActiva])
+  }, [stockSearchQuery])
   const rutInputRef = React.useRef(null)
   const nombreInputRef = React.useRef(null)
 
@@ -462,11 +451,11 @@ export function usePrestamosPageState(onBack) {
         ...a,
         _nombreNorm: normalizeSearch(a.nombre),
         _categoriaNorm: normalizeSearch(a.categoria),
-        _codigoNorm: sinonimosActiva ? normalizeSearch(a.codigo) : '',
+        _codigoNorm: normalizeSearch(a.codigo),
         // Sinónimos y "otros nombres": "bata" encuentra los delantales
-        _alternativos: sinonimosActiva ? terminosAlternativos(a) : [],
+        _alternativos: terminosAlternativos(a),
       })),
-    [prestamosArticulos, sinonimosActiva]
+    [prestamosArticulos]
   )
 
   const fuseArticulos = React.useMemo(
@@ -493,17 +482,16 @@ export function usePrestamosPageState(onBack) {
     const qNorm = normalizeSearch(smartInput)
     return fuseArticulos
       .search(qNorm)
-      .map(r => ({ ...r.item, _coincidencia: explicar(smartInput, r.item) }))
-      .filter(a => a.stock_disponible > 0 || busquedaPersonas || conReportes)
+      .map(r => ({ ...r.item, _coincidencia: explicarCoincidencia(smartInput, r.item) }))
       .slice(0, 5)
-  }, [smartInput, fuseArticulos]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [smartInput, fuseArticulos])
 
   // Personas que coinciden con lo escrito (nombre o RUT, con o sin puntos)
   const [personasSugeridas, setPersonasSugeridas] = React.useState([])
   React.useEffect(() => {
     const texto = smartInput.trim()
     const esTucOQr = /^[0-9]{11}$/.test(texto) || texto.includes('://')
-    if (!busquedaPersonas || texto.length < 2 || esTucOQr) {
+    if (texto.length < 2 || esTucOQr) {
       setPersonasSugeridas([])
       return
     }
@@ -520,7 +508,7 @@ export function usePrestamosPageState(onBack) {
       vigente = false
       clearTimeout(timer)
     }
-  }, [smartInput, busquedaPersonas])
+  }, [smartInput])
 
   React.useEffect(() => {
     setShowSuggestions(filteredSuggestions.length > 0 || personasSugeridas.length > 0)
@@ -726,12 +714,12 @@ export function usePrestamosPageState(onBack) {
     // Semántico con resultados → úsalo; vacío o null → Fuse.js como fallback
     const conExplicacion = a => ({
       ...a,
-      _coincidencia: explicar(stockSearchQuery, a),
+      _coincidencia: explicarCoincidencia(stockSearchQuery, a),
     })
     if (stockSemanticResults !== null && stockSemanticResults.length > 0)
       return stockSemanticResults.map(conExplicacion)
     return fuseStock.search(normalizeSearch(stockSearchQuery)).map(r => conExplicacion(r.item))
-  }, [stockSearchQuery, fuseStock, articulosParaBuscar, stockSemanticResults]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [stockSearchQuery, fuseStock, articulosParaBuscar, stockSemanticResults])
 
   return {
     prestamosTab,
@@ -804,8 +792,6 @@ export function usePrestamosPageState(onBack) {
     nuevoInsumo,
     setNuevoInsumo,
     insumos,
-    handleCrearArticulo,
-    handleCrearInsumo,
     showReponerInsumo,
     setShowReponerInsumo,
     reponerCantidad,

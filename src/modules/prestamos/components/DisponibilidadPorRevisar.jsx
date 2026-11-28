@@ -2,12 +2,11 @@ import React, { useState } from 'react'
 import { Eye, X } from 'lucide-react'
 import FormularioValidado from './FormularioValidado'
 import useEscape from '../hooks/useEscape'
-import { MarcaNuevo } from '../../../novedades'
 import { validarCantidad } from '../utils/validacionInventario'
 import { formatFechaHora, haceCuanto } from '../utils/fechas'
 
 /*
- * Mejora 4: cuando lo que se ve en el estante no coincide con el registro, el
+ * Cuando lo que se ve en el estante no coincide con el registro, el
  * encargado deja constancia. El reporte queda pendiente de revisión y NO cambia
  * las existencias; la ficha del material muestra «Disponibilidad por revisar».
  */
@@ -53,7 +52,6 @@ export function ReportarDiferenciaForm({ articulo, onEnviar, onCerrar }) {
   return (
     <FormularioValidado
       titulo="Reportar diferencia de disponibilidad"
-      marca={<MarcaNuevo novedad="diferencia-disponibilidad" />}
       ancho="max-w-md"
       textoEnviar="Reportar diferencia"
       onCerrar={onCerrar}
@@ -119,7 +117,6 @@ export function RevisarReporteModal({ articulo, onMarcarRevisado, onAjustarStock
             <h3 id="revisar-reporte-titulo" className="font-bold text-lg text-cai-black">
               Disponibilidad por revisar
             </h3>
-            <MarcaNuevo novedad="diferencia-disponibilidad" />
           </div>
           <button
             onClick={onCerrar}

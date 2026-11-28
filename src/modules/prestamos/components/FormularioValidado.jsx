@@ -88,7 +88,7 @@ function CampoMaterial({ campo, valor, onCambiar, onSalir, error, inputRef, desc
 }
 
 /**
- * Formulario en ventana con validación por campo (mejora 5): al enviar se revisan
+ * Formulario en ventana con validación por campo: al enviar se revisan
  * todos los campos; los que fallan muestran su mensaje al lado y se enfoca el
  * primero. Lo ya escrito nunca se borra. Tras salir de un campo con error, el
  * mensaje se actualiza mientras se corrige.
@@ -100,7 +100,6 @@ function CampoMaterial({ campo, valor, onCambiar, onSalir, error, inputRef, desc
  */
 export default function FormularioValidado({
   titulo,
-  marca = null,
   cabecera = null,
   campos,
   valoresIniciales = {},
@@ -173,7 +172,6 @@ export default function FormularioValidado({
             <h3 id="formulario-titulo" className="font-bold text-lg text-cai-black">
               {titulo}
             </h3>
-            {marca}
           </div>
           <button
             type="button"

@@ -4,7 +4,6 @@ import { LogOut, Sun, Moon, Menu, RotateCcw } from 'lucide-react'
 import { useAuth } from '../../auth'
 import { useTheme } from '../../../core/theme'
 import { reiniciarDatos } from '../../../mock/db'
-import { ControlesNovedades } from '../../../novedades'
 import { usePageLayout } from './PageLayout'
 
 export default function MainHeader() {
@@ -82,11 +81,6 @@ export default function MainHeader() {
               {role}
             </span>
           </div>
-        </div>
-
-        {/* Prototipo: comparar Original / Mejoras y marcas "Nuevo" */}
-        <div className="hidden sm:block mr-1">
-          <ControlesNovedades />
         </div>
 
         {/* Prototipo: rol simulado (en el sistema real viene de la sesión) */}

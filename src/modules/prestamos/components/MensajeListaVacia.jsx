@@ -1,11 +1,8 @@
 import React from 'react'
-import { MarcaNuevo, useNovedad } from '../../../novedades'
 
 /**
  * Texto de una lista sin filas. Distingue "cargando" y "falló la carga" de
- * "no hay datos", para que una carga lenta o caída no parezca una lista vacía
- * (Decisión 5). En modo original se muestra lo que veía la Entrega 1: el mensaje
- * de lista vacía aunque todavía esté cargando.
+ * "no hay datos", para que una carga lenta o caída no parezca una lista vacía.
  */
 export default function MensajeListaVacia({
   isLoading,
@@ -14,8 +11,6 @@ export default function MensajeListaVacia({
   textoCarga = 'Cargando...',
   children,
 }) {
-  const { activa } = useNovedad('estado-carga')
-  if (!activa) return <p className="text-gray-400 text-sm font-semibold">{children}</p>
   if (isLoading) {
     return (
       <p
@@ -24,7 +19,6 @@ export default function MensajeListaVacia({
       >
         <span className="w-3.5 h-3.5 rounded-full border-2 border-gray-300 border-t-emerald-500 animate-spin" />
         {textoCarga}
-        <MarcaNuevo novedad="estado-carga" />
       </p>
     )
   }
