@@ -19,4 +19,5 @@ export const NOVEDADES_PRESTAMOS = [
     numero: 10,
     titulo: 'Recordar por correo a quienes tienen vencidos, con vista previa y confirmación',
   },
+  { id: 'ayuda', numero: 11, titulo: 'Ayuda al día con los cambios' },
 ]

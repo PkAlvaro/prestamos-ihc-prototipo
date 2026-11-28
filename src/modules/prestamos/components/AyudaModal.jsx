@@ -2,8 +2,11 @@ import React from 'react'
 import { X } from 'lucide-react'
 import useEscape from '../hooks/useEscape'
 import { REGLA_MULTA } from '../constants'
+import { MarcaNuevo, useNovedad } from '../../../novedades'
+import { RESPONDER_A } from '../utils/recordatorio'
 
-const SECCIONES = [
+/** Ayuda de la versión testeada (la del sistema real). */
+const SECCIONES_TESTEADA = [
   {
     titulo: 'Prestar un artículo',
     texto:
@@ -30,13 +33,63 @@ const SECCIONES = [
   },
 ]
 
+/** Ajuste 11: ayuda de la versión ajustada, ordenada por tarea. */
+const SECCIONES_AJUSTADA = [
+  {
+    titulo: 'Prestar',
+    texto:
+      'En "Nuevo préstamo", escanea la TUC o escribe el nombre o RUT de la persona en la barra. Luego busca cada artículo: entiende nombres habituales ("bata" encuentra los delantales). Cada vez que eliges a alguien o agregas algo, aparece un aviso. Termina con "Realizar Préstamo".',
+  },
+  {
+    titulo: 'Elegir a la persona correcta',
+    texto:
+      'Cada persona muestra su RUT, carrera y préstamos activos. Si hay otra con un nombre parecido, se avisa: confirma el RUT antes de prestar.',
+  },
+  {
+    titulo: 'Si alguien tiene que esperar',
+    texto:
+      'Usa "Poner en espera" y elige el motivo. Lo que llevaba queda en la bandeja "En espera"; "Retomar" lo vuelve a poner en pantalla.',
+  },
+  {
+    titulo: 'Devolver',
+    texto:
+      'En "Activos", aprieta "Devolver", revisa la persona y el artículo, y aprieta "Confirmar devolución". "Devolver todo" devuelve juntos los préstamos de una persona. Si hay multa o arriendo pendiente, se registra el cobro.',
+  },
+  {
+    titulo: 'Me equivoqué',
+    texto:
+      'Si se anotó otro artículo o no se llevó nada, usa "Corregir" (lápiz) en el préstamo. Si devolviste por error, "Revertir" en "Movimientos del turno". Las correcciones también se deshacen ahí. Si otra persona deja su TUC y se queda con el préstamo, usa "⋯ › Pasar a otra persona".',
+  },
+  {
+    titulo: 'Notas',
+    texto: '"Agregar nota" solo anota algo en el préstamo; no lo cambia.',
+  },
+  {
+    titulo: 'Multas',
+    texto: `${REGLA_MULTA} Si el estudiante reclama la multa, elige "Condonar multa" e indica el motivo.`,
+  },
+  {
+    titulo: 'Vencidos y recordatorios',
+    texto: `En "Vencidos", "Recordar" escribe un correo a esa persona con el detalle de sus préstamos: puedes editarlo y lo revisas antes de enviar. "Recordar por correo" avisa a varias a la vez. Las respuestas llegan a ${RESPONDER_A}. Los avisos automáticos se configuran en "Mailing".`,
+  },
+  {
+    titulo: 'Inventario',
+    texto:
+      'En "Stock", cada formulario avisa qué falta en cada campo sin borrar lo escrito. Si lo que ves en el estante no coincide con el sistema, usa "Reportar diferencia de disponibilidad".',
+  },
+]
+
 export default function AyudaModal({ onClose }) {
   useEscape(onClose)
+  const { activa: ayudaNueva } = useNovedad('ayuda')
+  const secciones = ayudaNueva ? SECCIONES_AJUSTADA : SECCIONES_TESTEADA
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50">
       <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-lg sm:mx-4 overflow-hidden max-h-[92dvh] flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 border-b border-cai-border">
-          <h2 className="font-bold text-base text-cai-black">Ayuda · Préstamos</h2>
+          <h2 className="font-bold text-base text-cai-black flex items-center gap-2">
+            Ayuda · Préstamos <MarcaNuevo novedad="ayuda" />
+          </h2>
           <button
             onClick={onClose}
             aria-label="Cerrar ayuda"
@@ -46,7 +99,7 @@ export default function AyudaModal({ onClose }) {
           </button>
         </div>
         <div className="overflow-y-auto px-6 py-5 space-y-5">
-          {SECCIONES.map(({ titulo, texto }) => (
+          {secciones.map(({ titulo, texto }) => (
             <section key={titulo}>
               <h3 className="text-sm font-bold text-cai-black mb-1">{titulo}</h3>
               <p className="text-sm text-gray-600 leading-relaxed">{texto}</p>
