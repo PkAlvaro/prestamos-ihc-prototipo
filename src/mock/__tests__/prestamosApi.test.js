@@ -277,4 +277,23 @@ describe('API simulada de préstamos', () => {
     expect(db.articulos.find(a => a.id === art.id).stock_disponible).toBe(libres - 1)
     await prestamosApi.devolverPrestamo(id)
   })
+
+  it('el recordatorio por persona manda un solo correo con todos sus vencidos', async () => {
+    const vencidos = db.prestamos.filter(p => p.estado === 'VENCIDO')
+    const conVarios = vencidos.find(
+      p =>
+        vencidos.filter(q => q.estudiante_id === p.estudiante_id).length > 1 &&
+        db.estudiantes.find(e => e.id === p.estudiante_id)?.email
+    )
+    const estId =
+      conVarios?.estudiante_id ??
+      vencidos.find(p => db.estudiantes.find(e => e.id === p.estudiante_id)?.email).estudiante_id
+    const antes = db.correos.length
+    const r = await prestamosApi.notificarVencidosPorPersona([estId])
+    expect(r).toEqual({ enviados: 1, sin_email: 0 })
+    expect(db.correos.length).toBe(antes + 1)
+    const suyos = db.prestamos.filter(p => p.estudiante_id === estId && p.estado === 'VENCIDO')
+    expect(suyos.every(p => p.ultima_notificacion)).toBe(true)
+    if (suyos.length > 1) expect(db.correos[0].subject).toMatch(/^Tienes \d+ préstamos vencidos/)
+  })
 })

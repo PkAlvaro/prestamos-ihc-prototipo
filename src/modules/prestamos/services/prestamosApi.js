@@ -1301,6 +1301,37 @@ export const prestamosApi = {
       return { enviados, sin_email, total: vencidos.length }
     }),
 
+  /**
+   * Ajuste 10: un recordatorio por persona con todos sus préstamos vencidos (el
+   * sistema real envía uno por préstamo). El asunto es el de `asuntoRecordatorio`.
+   */
+  notificarVencidosPorPersona: async estudianteIds =>
+    mutar(() => {
+      let enviados = 0
+      let sin_email = 0
+      for (const id of estudianteIds) {
+        const est = estudiantePorId(Number(id))
+        const suyos = db.prestamos.filter(
+          p => p.estudiante_id === est?.id && p.estado === 'VENCIDO'
+        )
+        if (!est || !suyos.length) continue
+        if (!est.email) {
+          sin_email++
+          continue
+        }
+        const ahora = ahoraIso()
+        for (const p of suyos) p.ultima_notificacion = ahora
+        registrarCorreo(
+          est.email,
+          'recordatorio_vencido',
+          suyos[0].id,
+          asuntoRecordatorio(suyos.map(p => articuloPorId(p.articulo_id)?.nombre ?? 'artículo'))
+        )
+        enviados++
+      }
+      return { enviados, sin_email }
+    }),
+
   actualizarEmailEstudiante: async (estudianteId, email) =>
     mutar(() => {
       const est = estudiantePorId(Number(estudianteId))
@@ -1397,15 +1428,22 @@ function prestamosDeGrupo(grupo, inicio, fin) {
   )
 }
 
-function registrarCorreo(recipient, email_type, prestamo_id) {
+/** Asunto del recordatorio por persona: el artículo si es uno, o cuántos son. */
+export const asuntoRecordatorio = articulos =>
+  articulos.length === 1
+    ? `Préstamo vencido: ${articulos[0]}, multa acumulada · CAi UC`
+    : `Tienes ${articulos.length} préstamos vencidos, multa acumulada · CAi UC`
+
+function registrarCorreo(recipient, email_type, prestamo_id, subject = null) {
   db.correos.unshift({
     id: siguienteId(db.correos),
     resend_id: `demo-${Date.now().toString(36)}`,
     recipient,
     subject:
-      email_type === 'aviso_automatico'
+      subject ??
+      (email_type === 'aviso_automatico'
         ? 'Tienes un préstamo vencido'
-        : 'Recordatorio de devolución',
+        : 'Recordatorio de devolución'),
     email_type,
     prestamo_id,
     sent_at: ahoraIso(),

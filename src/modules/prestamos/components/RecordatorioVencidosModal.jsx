@@ -1,89 +1,121 @@
 import React, { useMemo, useState } from 'react'
-import { ChevronDown, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import useEscape from '../hooks/useEscape'
 import { MarcaNuevo } from '../../../novedades'
 import { formatFechaHora } from '../utils/fechas'
+import { asuntoRecordatorio } from '../services/prestamosApi'
 
 const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
-const tieneCorreo = p => !!(p.estudiante_email || '').trim()
-const avisadoHoy = p =>
-  !!p.ultima_notificacion &&
-  new Date(p.ultima_notificacion).toDateString() === new Date().toDateString()
 const plural = (n, palabra) => `${n} ${palabra}${n !== 1 ? 's' : ''}`
+const esHoy = iso => !!iso && new Date(iso).toDateString() === new Date().toDateString()
 
-/** El mismo texto del correo real (`send_recordatorio_vencido` en el backend). */
-function VistaPreviaCorreo({ p }) {
+/** Agrupa los préstamos vencidos por persona: un recordatorio para cada una. */
+function agruparPorPersona(prestamos) {
+  const grupos = new Map()
+  for (const p of prestamos) {
+    if (!grupos.has(p.estudiante_id)) {
+      grupos.set(p.estudiante_id, {
+        id: p.estudiante_id,
+        nombre: p.estudiante_nombre,
+        email: (p.estudiante_email || '').trim(),
+        prestamos: [],
+      })
+    }
+    grupos.get(p.estudiante_id).prestamos.push(p)
+  }
+  return [...grupos.values()]
+    .map(g => ({
+      ...g,
+      multa: g.prestamos.reduce((t, p) => t + (p.multa_calculada || 0), 0),
+      avisadoHoy: g.prestamos.some(p => esHoy(p.ultima_notificacion)),
+    }))
+    .sort((a, b) => Number(!!b.email) - Number(!!a.email) || a.nombre.localeCompare(b.nombre))
+}
+
+/** El correo que recibe la persona, con todos sus préstamos vencidos. */
+function VistaPreviaCorreo({ persona }) {
+  const unico = persona.prestamos.length === 1
   return (
     <div className="rounded-xl bg-cai-surface px-4 py-3 text-xs text-gray-700 space-y-2">
       <p className="text-gray-600">
-        Para <span className="font-semibold text-cai-black">{p.estudiante_email}</span>
+        Para <span className="font-semibold text-cai-black">{persona.email}</span>
       </p>
       <p className="font-semibold text-cai-black">
-        Préstamo vencido: {p.articulo_nombre}, multa acumulada · CAi UC
+        {asuntoRecordatorio(persona.prestamos.map(p => p.articulo_nombre))}
       </p>
       <p>
-        Hola <strong>{p.estudiante_nombre}</strong>, tienes un préstamo <strong>vencido</strong> en
-        el sistema de la Pistola CAi. Por favor devuelve el artículo a la brevedad para evitar que
-        la multa siga creciendo.
+        Hola <strong>{persona.nombre}</strong>, tienes{' '}
+        {unico ? 'un préstamo vencido' : `${persona.prestamos.length} préstamos vencidos`} en el
+        sistema de la Pistola CAi. Por favor devuélvelos a la brevedad para evitar que la multa siga
+        creciendo.
       </p>
-      <p>
-        {p.articulo_nombre} · prestado el {formatFechaHora(p.fecha_prestamo).slice(0, 10)} · multa{' '}
-        <strong className="text-red-600">{formatPesos(p.multa_calculada)}</strong>
-      </p>
+      <ul className="space-y-0.5">
+        {persona.prestamos.map(p => (
+          <li key={p.id} className="flex justify-between gap-3">
+            <span className="truncate">
+              {p.articulo_nombre} · prestado el {formatFechaHora(p.fecha_prestamo).slice(0, 10)}
+            </span>
+            <span className="shrink-0">{formatPesos(p.multa_calculada)}</span>
+          </li>
+        ))}
+        {!unico && (
+          <li className="flex justify-between gap-3 pt-1 font-semibold text-cai-black">
+            <span>Multa total</span>
+            <span className="text-red-600">{formatPesos(persona.multa)}</span>
+          </li>
+        )}
+      </ul>
       <p>
         Acércate a la oficina CAi para regularizar tu situación. La multa sigue creciendo $500 por
-        cada 24 horas hábiles adicionales (máx. $6.000).
+        cada 24 horas hábiles adicionales (máx. $6.000 por préstamo).
       </p>
     </div>
   )
 }
 
 /**
- * Ajuste 10: recordatorio por correo a quienes tienen préstamos vencidos, con
- * vista previa del mensaje y confirmación antes de enviar. Se envía un correo
- * por préstamo, igual que el sistema real.
+ * Ajuste 10: recordatorio por correo a quienes tienen préstamos vencidos, uno por
+ * persona con todos sus préstamos, con vista previa y confirmación antes de enviar.
+ * `preseleccion` son ids de préstamos: se eligen las personas que los tienen.
  */
 export default function RecordatorioVencidosModal({ prestamos, preseleccion, onEnviar, onClose }) {
+  const personas = useMemo(() => agruparPorPersona(prestamos), [prestamos])
   const [seleccion, setSeleccion] = useState(
     () =>
       new Set(
-        prestamos
-          .filter(tieneCorreo)
-          .filter(p => (preseleccion ? preseleccion.includes(p.id) : !avisadoHoy(p)))
-          .map(p => p.id)
+        personas
+          .filter(g => g.email)
+          .filter(g =>
+            preseleccion ? g.prestamos.some(p => preseleccion.includes(p.id)) : !g.avisadoHoy
+          )
+          .map(g => g.id)
       )
   )
-  const [verMensaje, setVerMensaje] = useState(false)
+  const [vistaId, setVistaId] = useState(
+    () => personas.find(g => seleccion.has(g.id))?.id ?? personas.find(g => g.email)?.id
+  )
   const [confirmando, setConfirmando] = useState(false)
   const [enviando, setEnviando] = useState(false)
 
   useEscape(onClose, !enviando)
 
-  const ordenados = useMemo(
-    () =>
-      [...prestamos].sort(
-        (a, b) =>
-          Number(tieneCorreo(b)) - Number(tieneCorreo(a)) ||
-          a.estudiante_nombre.localeCompare(b.estudiante_nombre)
-      ),
-    [prestamos]
-  )
-  const elegidos = ordenados.filter(p => seleccion.has(p.id))
-  const personas = new Set(elegidos.map(p => p.estudiante_id)).size
-  const ejemplo = elegidos[0] ?? ordenados.find(tieneCorreo)
+  const elegidas = personas.filter(g => seleccion.has(g.id))
+  const vista = personas.find(g => g.id === vistaId && g.email)
 
-  const alternar = id =>
+  const alternar = g => {
+    setVistaId(g.id)
     setSeleccion(prev => {
       const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
+      if (next.has(g.id)) next.delete(g.id)
+      else next.add(g.id)
       return next
     })
+  }
 
   const enviar = async () => {
     setEnviando(true)
     try {
-      await onEnviar(elegidos.map(p => p.id))
+      await onEnviar(elegidas.map(g => g.id))
     } finally {
       setEnviando(false)
     }
@@ -112,7 +144,9 @@ export default function RecordatorioVencidosModal({ prestamos, preseleccion, onE
             >
               Recordar por correo <MarcaNuevo novedad="recordatorio-vencidos" />
             </h2>
-            <p className="text-sm text-gray-600 mt-0.5">Un correo por cada préstamo vencido.</p>
+            <p className="text-sm text-gray-600 mt-0.5">
+              Un correo por persona, con todos sus vencidos.
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -123,66 +157,49 @@ export default function RecordatorioVencidosModal({ prestamos, preseleccion, onE
           </button>
         </div>
 
-        {confirmando ? (
-          <div className="px-5 pb-5">
+        <div className="flex-1 overflow-y-auto px-5 pb-4 space-y-3">
+          {confirmando ? (
             <p className="text-sm text-cai-black">
-              Se enviarán <strong>{plural(elegidos.length, 'correo')}</strong> a{' '}
-              <strong>{plural(personas, 'persona')}</strong>. No se puede deshacer.
+              Se enviarán <strong>{plural(elegidas.length, 'correo')}</strong>, uno por persona. No
+              se puede deshacer.
             </p>
-          </div>
-        ) : (
-          <div className="flex-1 overflow-y-auto px-5 pb-4 space-y-3">
+          ) : (
             <ul className="-mx-2">
-              {ordenados.map(p => {
-                const conCorreo = tieneCorreo(p)
-                const nota = !conCorreo ? 'Sin correo' : avisadoHoy(p) ? 'Avisado hoy' : null
+              {personas.map(g => {
+                const nota = !g.email ? 'Sin correo' : g.avisadoHoy ? 'Avisado hoy' : null
                 return (
-                  <li key={p.id}>
+                  <li key={g.id}>
                     <label
-                      className={`flex items-center gap-3 px-2 py-2 rounded-lg text-sm transition-colors duration-[120ms] ${conCorreo ? 'cursor-pointer hover:bg-gray-50' : 'text-gray-500'}`}
+                      onMouseEnter={() => g.email && setVistaId(g.id)}
+                      className={`flex items-center gap-3 px-2 py-2 rounded-lg text-sm transition-colors duration-[120ms] ${g.email ? 'cursor-pointer' : 'text-gray-500'} ${vistaId === g.id ? 'bg-gray-100' : g.email ? 'hover:bg-gray-50' : ''}`}
                     >
                       <input
                         type="checkbox"
-                        checked={seleccion.has(p.id)}
-                        disabled={!conCorreo}
-                        onChange={() => alternar(p.id)}
+                        checked={seleccion.has(g.id)}
+                        disabled={!g.email}
+                        onChange={() => alternar(g)}
                         className="accent-emerald-600"
                       />
                       <span className="min-w-0 flex-1 truncate">
-                        <span className="font-semibold">{p.estudiante_nombre}</span>
-                        <span className="text-gray-600"> · {p.articulo_nombre}</span>
+                        <span className="font-semibold">{g.nombre}</span>
+                        <span className="text-gray-600">
+                          {' · '}
+                          {g.prestamos.length === 1
+                            ? g.prestamos[0].articulo_nombre
+                            : plural(g.prestamos.length, 'préstamo')}
+                        </span>
                       </span>
                       <span className="text-xs text-gray-600 shrink-0">
-                        {nota ?? formatPesos(p.multa_calculada)}
+                        {nota ?? formatPesos(g.multa)}
                       </span>
                     </label>
                   </li>
                 )
               })}
             </ul>
-
-            {ejemplo && (
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setVerMensaje(v => !v)}
-                  aria-expanded={verMensaje}
-                  className="text-xs font-semibold text-gray-600 hover:text-cai-black flex items-center gap-1 cursor-pointer"
-                >
-                  Ver mensaje
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-150 ${verMensaje ? 'rotate-180' : ''}`}
-                  />
-                </button>
-                {verMensaje && (
-                  <div className="mt-2">
-                    <VistaPreviaCorreo p={ejemplo} />
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
+          )}
+          {vista && <VistaPreviaCorreo persona={vista} />}
+        </div>
 
         <div className="px-5 py-4 border-t border-cai-border flex items-center justify-end gap-2">
           <button
@@ -196,14 +213,14 @@ export default function RecordatorioVencidosModal({ prestamos, preseleccion, onE
           <button
             type="button"
             onClick={confirmando ? enviar : () => setConfirmando(true)}
-            disabled={!elegidos.length || enviando}
+            disabled={!elegidas.length || enviando}
             className="px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors duration-[120ms] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {enviando
               ? 'Enviando…'
               : confirmando
-                ? `Enviar ${plural(elegidos.length, 'correo')}`
-                : `Continuar (${elegidos.length})`}
+                ? `Enviar ${plural(elegidas.length, 'correo')}`
+                : `Continuar (${elegidas.length})`}
           </button>
         </div>
       </div>

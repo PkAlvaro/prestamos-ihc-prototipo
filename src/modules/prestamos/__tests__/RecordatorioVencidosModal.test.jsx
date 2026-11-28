@@ -29,7 +29,7 @@ const prestamos = [
 ]
 
 describe('recordatorio por correo a vencidos', () => {
-  it('muestra el mensaje, pide confirmar y envía un correo por préstamo con correo', async () => {
+  it('agrupa por persona, muestra su correo y pide confirmar antes de enviar', async () => {
     const onEnviar = vi.fn().mockResolvedValue(true)
     render(
       <RecordatorioVencidosModal
@@ -40,20 +40,19 @@ describe('recordatorio por correo a vencidos', () => {
       />
     )
     expect(screen.getByText('Sin correo')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /Ver mensaje/ }))
-    expect(
-      screen.getByText('Préstamo vencido: Calculadora gráfica, multa acumulada · CAi UC')
-    ).toBeTruthy()
+    expect(screen.getByText('· 2 préstamos')).toBeTruthy()
+    expect(screen.getByText('Tienes 2 préstamos vencidos, multa acumulada · CAi UC')).toBeTruthy()
+    expect(screen.getAllByText('$3.000')).toHaveLength(2) // fila y total del correo
 
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar (2)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar (1)' }))
     expect(onEnviar).not.toHaveBeenCalled()
-    expect(screen.getByText(/No se puede deshacer/)).toBeTruthy()
+    expect(screen.getByText(/uno por persona/)).toBeTruthy()
 
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Enviar 2 correos' })))
-    expect(onEnviar).toHaveBeenCalledWith([1, 2])
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Enviar 1 correo' })))
+    expect(onEnviar).toHaveBeenCalledWith([7])
   })
 
-  it('con preselección solo elige esos préstamos', () => {
+  it('con preselección elige a las personas de esos préstamos', () => {
     render(
       <RecordatorioVencidosModal
         prestamos={prestamos}
@@ -63,5 +62,6 @@ describe('recordatorio por correo a vencidos', () => {
       />
     )
     expect(screen.getByRole('button', { name: 'Continuar (1)' })).toBeTruthy()
+    expect(screen.getByRole('checkbox', { checked: true })).toBeTruthy()
   })
 })

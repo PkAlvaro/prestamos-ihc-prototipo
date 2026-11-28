@@ -753,9 +753,10 @@ export function usePrestamosActions() {
 
   const [recordatorioModal, setRecordatorioModal] = useState(null) // { preseleccion } | null
 
-  const handleEnviarRecordatorios = async ids => {
+  // Un correo por persona, con todos sus préstamos vencidos
+  const handleEnviarRecordatorios = async estudianteIds => {
     try {
-      const { enviados, sin_email } = await prestamosApi.notificarVencidos(ids)
+      const { enviados, sin_email } = await prestamosApi.notificarVencidosPorPersona(estudianteIds)
       toast.success(
         `Se enviaron ${enviados} correo${enviados !== 1 ? 's' : ''}` +
           (sin_email ? `; ${sin_email} sin correo registrado` : '')
