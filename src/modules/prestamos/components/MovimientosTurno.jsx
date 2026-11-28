@@ -77,7 +77,7 @@ export default function MovimientosTurno({ movimientos = [], onRevertir }) {
   const [abierto, setAbierto] = useState(
     () =>
       novedades?.escenario?.id === 'movimientos-hoy' ||
-      (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1536px)').matches)
+      (typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 1536px)').matches)
   )
   const vigentes = movimientos.filter(m => !m.revertido_por && m.tipo !== 'REVERSION').length
 
