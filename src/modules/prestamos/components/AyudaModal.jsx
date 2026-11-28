@@ -58,7 +58,7 @@ const SECCIONES_AJUSTADA = [
   {
     titulo: 'Me equivoqué',
     texto:
-      'Si se anotó otro artículo o no se llevó nada, usa "Corregir" (lápiz) en el préstamo. Si devolviste por error, "Revertir" en "Movimientos del turno". Las correcciones también se deshacen ahí. Si otra persona deja su TUC y se queda con el préstamo, usa "⋯ › Pasar a otra persona".',
+      'Si se anotó otro artículo o no se llevó nada, usa "Corregir" (lápiz) en el préstamo. Si devolviste por error, "Revertir" en "Movimientos de hoy" (se vacía a medianoche; lo anterior queda en "Historial"). Las correcciones también se deshacen ahí. Si otra persona deja su TUC y se queda con el préstamo, usa "⋯ › Pasar a otra persona".',
   },
   {
     titulo: 'Notas',

@@ -18,7 +18,7 @@ const MODOS = [
 /**
  * Ajuste 1: corrige un préstamo mal registrado sin inventar una devolución.
  * Dos casos: se anotó otro artículo (se cambia por el correcto) o no se llevó
- * nada (se anula). Ambos quedan en Movimientos del turno y se pueden deshacer.
+ * nada (se anula). Ambos quedan en Movimientos de hoy y se pueden deshacer.
  */
 export default function CorregirPrestamoModal({
   prestamo,

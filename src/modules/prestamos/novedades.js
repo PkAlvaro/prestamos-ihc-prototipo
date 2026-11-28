@@ -20,4 +20,9 @@ export const NOVEDADES_PRESTAMOS = [
     titulo: 'Recordar por correo a quienes tienen vencidos, con vista previa y confirmación',
   },
   { id: 'ayuda', numero: 11, titulo: 'Ayuda al día con los cambios' },
+  {
+    id: 'movimientos-hoy',
+    numero: 12,
+    titulo: '"Movimientos del turno" pasa a "Movimientos de hoy": es lo que muestra',
+  },
 ]

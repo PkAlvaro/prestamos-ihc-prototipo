@@ -5,6 +5,7 @@ import { NovedadesProvider, MarcaNuevo, SoloConMejora, ControlesNovedades } from
 import { actualizarEstado, novedadActiva } from '../estado'
 import { NOVEDADES_PRESTAMOS } from '../../modules/prestamos/novedades'
 import { haceCuanto } from '../../modules/prestamos/utils/fechas'
+import MovimientosTurno from '../../modules/prestamos/components/MovimientosTurno'
 
 const conVersiones = ui =>
   render(<NovedadesProvider catalogo={NOVEDADES_PRESTAMOS}>{ui}</NovedadesProvider>)
@@ -56,5 +57,12 @@ describe('versiones Testeada / Ajustada', () => {
     expect(haceCuanto(hace20)).toBe('hace 20 min')
     act(() => actualizarEstado({ modo: 'testeada' }))
     expect(haceCuanto(hace20)).toBe('hace un momento')
+  })
+
+  it('ajuste 12: la lista se llama "Movimientos de hoy" y en la testeada "del turno"', () => {
+    conVersiones(<MovimientosTurno movimientos={[]} onRevertir={() => {}} />)
+    expect(screen.getByRole('complementary', { name: 'Movimientos de hoy' })).toBeTruthy()
+    act(() => actualizarEstado({ modo: 'testeada' }))
+    expect(screen.getByRole('complementary', { name: 'Movimientos del turno' })).toBeTruthy()
   })
 })

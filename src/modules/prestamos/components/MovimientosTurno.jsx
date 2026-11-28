@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { ChevronDown, CornerDownLeft, History, Undo2 } from 'lucide-react'
 import { formatFechaHora } from '../utils/fechas'
+import { MarcaNuevo, useNovedad } from '../../../novedades'
 
 const hora = iso => (iso ? iso.slice(11, 16) : '')
 const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
@@ -66,6 +67,9 @@ function Movimiento({ m, onRevertir }) {
  * revertir, y la reversión queda registrada con quién la hizo y a qué hora.
  */
 export default function MovimientosTurno({ movimientos = [], onRevertir }) {
+  // Ajuste 12: la lista es del día calendario (se vacía a medianoche), no de un turno
+  const { activa: deHoy } = useNovedad('movimientos-hoy')
+  const titulo = deHoy ? 'Movimientos de hoy' : 'Movimientos del turno'
   // Junto a la lista en pantallas anchas va abierto; en las demás va sobre la lista,
   // plegado, para no empujar los préstamos hacia abajo.
   const [abierto, setAbierto] = useState(
@@ -75,7 +79,7 @@ export default function MovimientosTurno({ movimientos = [], onRevertir }) {
 
   return (
     <aside
-      aria-label="Movimientos del turno"
+      aria-label={titulo}
       className="bg-white rounded-2xl border border-cai-border overflow-hidden 2xl:sticky 2xl:top-4"
     >
       <button
@@ -85,9 +89,17 @@ export default function MovimientosTurno({ movimientos = [], onRevertir }) {
       >
         <span className="flex items-center gap-2 min-w-0">
           <History className="w-4 h-4 text-[#16A34A] shrink-0" />
-          <span className="text-sm font-bold text-cai-dark whitespace-nowrap">
-            Movimientos del turno
+          <span
+            className="text-sm font-bold text-cai-dark whitespace-nowrap"
+            title={
+              deHoy
+                ? 'Lo registrado hoy. Se vacía a medianoche; lo anterior está en Historial.'
+                : undefined
+            }
+          >
+            {titulo}
           </span>
+          {deHoy && <MarcaNuevo novedad="movimientos-hoy" />}
           <span
             className="min-w-5 h-5 px-1.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold flex items-center justify-center"
             title={`${vigentes} movimiento${vigentes === 1 ? '' : 's'} hoy`}

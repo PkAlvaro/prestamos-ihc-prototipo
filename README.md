@@ -47,7 +47,7 @@ También se puede buscar por el código del artículo (`CALC-01`).
 ### Decisión 3. Confirmar y poder revertir una devolución
 Antes de registrar una devolución se muestra el estudiante (con RUT), el objeto con su **código** y
 la fecha del préstamo, con el botón **Confirmar devolución**. Cada devolución queda en
-**Movimientos del turno** (junto a *Activos* y *Vencidos*) con un botón **Revertir**, que vuelve a
+**Movimientos del turno** (en la versión ajustada, *Movimientos de hoy*; junto a *Activos* y *Vencidos*) con un botón **Revertir**, que vuelve a
 dejar activo el préstamo a nombre del mismo estudiante y registra quién lo revirtió y a qué hora.
 
 Código: `components/ResumenDevolucion.jsx`, `ConfirmarDevolucionModal.jsx`, `MovimientosTurno.jsx`.
@@ -93,7 +93,7 @@ análisis de hallazgos.
 
 | Ajuste | Hallazgo | Qué cambia |
 |---|---|---|
-| 1 | No se podía corregir un préstamo (4 de 4 devolvieron y volvieron a prestar) | **Corregir** (lápiz) en cada préstamo: *se llevó otro artículo* (cambia por el correcto) o *no se llevó nada* (anula, con motivo). No inventa una devolución; queda en Movimientos del turno y se puede deshacer. |
+| 1 | No se podía corregir un préstamo (4 de 4 devolvieron y volvieron a prestar) | **Corregir** (lápiz) en cada préstamo: *se llevó otro artículo* (cambia por el correcto) o *no se llevó nada* (anula, con motivo). No inventa una devolución; queda en Movimientos de hoy y se puede deshacer. |
 | 2 | El lápiz parecía "editar" pero era para notas | Ícono de nota y texto "Agregar nota" siempre visible. |
 | 3 | Dos «Catalina Pizarro» y se elegía adivinando | Cada persona muestra carrera y préstamos activos, y un aviso si hay otra con nombre parecido; la tarjeta de la persona elegida muestra su RUT. |
 | 5 | Cambios bruscos al elegir («¿ya seleccioné el material?») | Aviso "Atendiendo a…" y "… agregado al préstamo", y el artículo recién agregado se resalta un momento. |
@@ -103,6 +103,7 @@ análisis de hallazgos.
 | 9 | «¿Para qué sirve traspasar?» | "Transferir" pasa a **Pasar a otra persona** (en el menú ⋯), con explicación. |
 | 10 | Pedido del equipo: avisar a quienes no han devuelto | **Recordar** en cada persona de Vencidos abre un correo individual con el detalle de sus préstamos, con asunto y mensaje editables, revisión antes de enviar y respuesta a cai@caiuc.cl. **Recordar por correo** (arriba) avisa a varios a la vez: **un correo por persona** con todos sus vencidos y la multa total; se elige a quién, se ve el correo tal como llegará y se confirma antes de enviar. En Mailing, *Notificar* pasa por el mismo flujo. El sistema real envía uno por préstamo: llevarlo a producción requiere una plantilla y un endpoint nuevos. |
 | 11 | La ayuda describía el flujo anterior | La ayuda (botón *Ayuda*) se ordena por tarea y explica lo nuevo: buscar personas, poner en espera, corregir, revertir, notas, recordatorios y reportes de inventario. La versión testeada conserva la ayuda original. |
+| 12 | "Movimientos del turno" mostraba en realidad todo lo del día | Se llama **Movimientos de hoy** e indica que se vacía a medianoche (lo anterior queda en Historial). |
 
 Código: catálogo en `src/modules/prestamos/novedades.js`; capa de versiones en `src/novedades/`
 (`useNovedad`, `SoloConMejora`, `novedadActiva`, `MarcaNuevo`); corrección en

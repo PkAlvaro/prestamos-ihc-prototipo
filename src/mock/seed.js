@@ -437,7 +437,7 @@ export function crearSeed(ahora = new Date()) {
     })
   }
 
-  // Dos devoluciones de hoy, para que "Movimientos del turno" no parta vacío
+  // Dos devoluciones de hoy, para que "Movimientos de hoy" no parta vacío
   const movimientos = []
   for (const [minutos, operador] of [
     [95, OPERADORES[1]],

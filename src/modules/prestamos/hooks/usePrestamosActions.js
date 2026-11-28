@@ -716,7 +716,7 @@ export function usePrestamosActions() {
         tipo_pago: 'SIN_MULTA',
       })
       toast.success(
-        `${result.mensaje}. Si fue un error, puedes revertirla en Movimientos del turno.`
+        `${result.mensaje}. Si fue un error, puedes revertirla en ${novedadActiva('movimientos-hoy') ? 'Movimientos de hoy' : 'Movimientos del turno'}.`
       )
       setResumenDevolucion(null)
       await loadPrestamosData()
@@ -725,7 +725,7 @@ export function usePrestamosActions() {
     }
   }
 
-  /** Revierte una devolución desde "Movimientos del turno": el préstamo vuelve a quedar
+  /** Revierte una devolución desde "Movimientos de hoy": el préstamo vuelve a quedar
    * activo a nombre del mismo estudiante y queda registrado quién lo revirtió. */
   const handleRevertirMovimiento = async movimiento => {
     if (movimiento.tipo !== 'CORRECCION' && movimiento.tipo !== 'ANULACION') {
@@ -800,7 +800,7 @@ export function usePrestamosActions() {
         articulo_id: articulo.id,
         motivo,
       })
-      toast.success(`${r.mensaje}. Si fue un error, puedes deshacerlo en Movimientos del turno.`)
+      toast.success(`${r.mensaje}. Si fue un error, puedes deshacerlo en Movimientos de hoy.`)
       setCorregirModal(null)
       await loadPrestamosData()
       return true
@@ -813,7 +813,7 @@ export function usePrestamosActions() {
   const handleAnularPrestamo = async (prestamo, motivo) => {
     try {
       const r = await prestamosApi.anularPrestamo(prestamo.id, { motivo })
-      toast.success(`${r.mensaje}. Si fue un error, puedes deshacerlo en Movimientos del turno.`)
+      toast.success(`${r.mensaje}. Si fue un error, puedes deshacerlo en Movimientos de hoy.`)
       setCorregirModal(null)
       await loadPrestamosData()
       return true

@@ -844,7 +844,7 @@ export const prestamosApi = {
   /**
    * Ajuste 1: corrige el artículo de un préstamo abierto (se anotó el que no era).
    * No pasa por una devolución: el préstamo conserva su fecha y queda una
-   * corrección en Movimientos del turno, que se puede revertir.
+   * corrección en Movimientos de hoy, que se puede revertir.
    */
   corregirArticuloPrestamo: async (prestamoId, { articulo_id, motivo = '' }) =>
     mutar(() => {
@@ -912,7 +912,7 @@ export const prestamosApi = {
       return { prestamo_id: p.id, mensaje: `Préstamo anulado: ${art?.nombre ?? 'artículo'}` }
     }),
 
-  /** Deshace una corrección o una anulación de Movimientos del turno. */
+  /** Deshace una corrección o una anulación de Movimientos de hoy. */
   revertirMovimiento: async movimientoId =>
     mutar(() => {
       const m = db.movimientos.find(x => x.id === Number(movimientoId))
@@ -951,7 +951,7 @@ export const prestamosApi = {
 
   /**
    * Devoluciones, correcciones y anulaciones (y sus reversiones) registradas hoy,
-   * la más reciente primero. Es la lista "Movimientos del turno": permite deshacer
+   * la más reciente primero. Es la lista "Movimientos de hoy": permite deshacer
    * lo que se hizo por error.
    */
   listarMovimientosTurno: async () =>
