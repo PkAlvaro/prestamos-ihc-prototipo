@@ -1,9 +1,9 @@
 /**
  * Ajustes al prototipo tras el testeo del Grupo 6 (noviembre 2026). La
- * numeración es la del análisis de hallazgos; cada id se usa con
+ * numeración sigue el orden en que se muestran (por grupo); cada id se usa con
  * `useNovedad`, `SoloConMejora`, `novedadActiva` y `MarcaNuevo`.
  *
- * El ajuste 7 (una sola «Calculadora científica» en vez de #1 y #2) es de datos,
+ * El ajuste 3 (una sola «Calculadora científica» en vez de #1 y #2) es de datos,
  * no de interfaz: está en `mock/seed.js`, aplica a ambas versiones y solo
  * aparece en la lista del inicio (no lleva marca).
  */
@@ -14,7 +14,7 @@ export const GRUPOS_AJUSTES = ['Prestar', 'Corregir y devolver', 'Vencidos', 'Ge
 export const NOVEDADES_PRESTAMOS = [
   {
     id: 'identidad-persona',
-    numero: 3,
+    numero: 1,
     grupo: 'Prestar',
     tab: 'escaneo',
     titulo: 'RUT, carrera y aviso de nombres parecidos',
@@ -22,7 +22,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'confirmar-seleccion',
-    numero: 5,
+    numero: 2,
     grupo: 'Prestar',
     tab: 'escaneo',
     titulo: 'Aviso al elegir persona o agregar artículo',
@@ -30,7 +30,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'calculadoras',
-    numero: 7,
+    numero: 3,
     grupo: 'Prestar',
     tab: 'articulos',
     titulo: 'Una sola «Calculadora científica»',
@@ -38,7 +38,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'corregir-prestamo',
-    numero: 1,
+    numero: 4,
     grupo: 'Corregir y devolver',
     tab: 'activos',
     titulo: 'Corregir un préstamo sin registrar una devolución',
@@ -46,7 +46,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'pasar-prestamo',
-    numero: 9,
+    numero: 5,
     grupo: 'Corregir y devolver',
     tab: 'activos',
     titulo: '"Pasar a otra persona" en vez de "Transferir"',
@@ -54,7 +54,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'nota-prestamo',
-    numero: 2,
+    numero: 6,
     grupo: 'Corregir y devolver',
     tab: 'activos',
     titulo: 'Notas con su propio ícono, distinto de editar',
@@ -62,7 +62,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'movimientos-hoy',
-    numero: 12,
+    numero: 7,
     grupo: 'Corregir y devolver',
     tab: 'activos',
     titulo: '"Movimientos de hoy" en vez de "del turno"',
@@ -70,7 +70,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'recordatorio-vencidos',
-    numero: 10,
+    numero: 8,
     grupo: 'Vencidos',
     tab: 'vencidos',
     titulo: 'Recordar por correo, editable y con vista previa',
@@ -78,7 +78,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'contraste',
-    numero: 6,
+    numero: 9,
     grupo: 'General',
     tab: 'escaneo',
     titulo: 'Más contraste en botones y textos',
@@ -86,7 +86,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'hora-prestamo',
-    numero: 8,
+    numero: 10,
     grupo: 'General',
     tab: 'activos',
     titulo: '"Hace 20 min" en vez de "hace un momento"',

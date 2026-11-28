@@ -88,22 +88,22 @@ Código: `components/MensajeListaVacia.jsx`.
 
 El Grupo 6 probó el prototipo con 4 participantes (SUS promedio 53,1). En el encabezado del panel,
 **Testeada / Ajustada** alterna entre la versión que se probó y la que incorpora estos ajustes, y
-el botón ✦ muestra u oculta las marcas **Ajuste N** sobre lo que cambió. La numeración es la del
-análisis de hallazgos.
+el botón ✦ muestra u oculta las marcas **Ajuste N** sobre lo que cambió. Los ajustes se numeran
+en el orden en que aparecen en el inicio, agrupados por tarea.
 
-| Ajuste | Hallazgo | Qué cambia |
-|---|---|---|
-| 1 | No se podía corregir un préstamo (4 de 4 devolvieron y volvieron a prestar) | **Corregir** (lápiz) en cada préstamo: *se llevó otro artículo* (cambia por el correcto) o *no se llevó nada* (anula, con motivo). No inventa una devolución; queda en Movimientos de hoy y se puede deshacer. |
-| 2 | El lápiz parecía "editar" pero era para notas | Ícono de nota y texto "Agregar nota" siempre visible. |
-| 3 | Dos «Catalina Pizarro» y se elegía adivinando | Cada persona muestra carrera y préstamos activos, y un aviso si hay otra con nombre parecido; la tarjeta de la persona elegida muestra su RUT. |
-| 5 | Cambios bruscos al elegir («¿ya seleccioné el material?») | Aviso "Atendiendo a…" y "… agregado al préstamo", y el artículo recién agregado se resalta un momento. |
-| 6 | Botón de confirmar y textos con poco contraste | Botones verdes y grises del texto con contraste AA (solo modo claro). |
-| 7 | «Calculadora científica #1 / #2» separadas | Una sola «Calculadora científica». Es un cambio de datos: aplica a ambas versiones. |
-| 8 | "Hace un momento" en préstamos de horas distintas | La última hora se cuenta en minutos ("hace 20 min"). |
-| 9 | «¿Para qué sirve traspasar?» | "Transferir" pasa a **Pasar a otra persona**, a la vista junto a Corregir, con explicación. |
-| 10 | Pedido del equipo: avisar a quienes no han devuelto | **Recordar** en cada persona de Vencidos abre un correo individual con el detalle de sus préstamos, con asunto y mensaje editables, revisión antes de enviar y respuesta a cai@caiuc.cl. **Recordar por correo** (arriba) avisa a varios a la vez: **un correo por persona** con todos sus vencidos y la multa total; se elige a quién, se ve el correo tal como llegará y se confirma antes de enviar. En Mailing, *Notificar* pasa por el mismo flujo. El sistema real envía uno por préstamo: llevarlo a producción requiere una plantilla y un endpoint nuevos. |
-| 11 | La ayuda describía el flujo anterior | La ayuda (botón *Ayuda*) se ordena por tarea y explica lo nuevo: buscar personas, poner en espera, corregir, revertir, notas, recordatorios y reportes de inventario. La versión testeada conserva la ayuda original. |
-| 12 | "Movimientos del turno" mostraba en realidad todo lo del día | Se llama **Movimientos de hoy** e indica que se vacía a medianoche (lo anterior queda en Historial). |
+| Ajuste | Grupo | Hallazgo | Qué cambia |
+|---|---|---|---|
+| 1 | Prestar | Dos «Catalina Pizarro» y se elegía adivinando | Cada persona muestra carrera y préstamos activos, y un aviso si hay otra con nombre parecido; la tarjeta de la persona elegida muestra su RUT. |
+| 2 | Prestar | Cambios bruscos al elegir («¿ya seleccioné el material?») | Aviso "Atendiendo a…" y "… agregado al préstamo", y el artículo recién agregado se resalta un momento. |
+| 3 | Prestar | «Calculadora científica #1 / #2» separadas | Una sola «Calculadora científica». Es un cambio de datos: aplica a ambas versiones. |
+| 4 | Corregir y devolver | No se podía corregir un préstamo (4 de 4 devolvieron y volvieron a prestar) | **Corregir** (lápiz) en cada préstamo: *se llevó otro artículo* (cambia por el correcto) o *no se llevó nada* (anula, con motivo). No inventa una devolución; queda en Movimientos de hoy y se puede deshacer. |
+| 5 | Corregir y devolver | «¿Para qué sirve traspasar?» | "Transferir" pasa a **Pasar a otra persona**, a la vista junto a Corregir, con explicación. |
+| 6 | Corregir y devolver | El lápiz parecía "editar" pero era para notas | Ícono de nota y texto "Agregar nota" siempre visible. |
+| 7 | Corregir y devolver | "Movimientos del turno" mostraba en realidad todo lo del día | Se llama **Movimientos de hoy** e indica que se vacía a medianoche (lo anterior queda en Historial). |
+| 8 | Vencidos | Pedido del equipo: avisar a quienes no han devuelto | **Recordar** en cada persona de Vencidos abre un correo individual con el detalle de sus préstamos, con asunto y mensaje editables, revisión antes de enviar y respuesta a cai@caiuc.cl. **Recordar por correo** (arriba) avisa a varios a la vez: **un correo por persona** con todos sus vencidos y la multa total; se elige a quién, se ve el correo tal como llegará y se confirma antes de enviar. En Mailing, *Notificar* pasa por el mismo flujo. El sistema real envía uno por préstamo: llevarlo a producción requiere una plantilla y un endpoint nuevos. |
+| 9 | General | Botón de confirmar y textos con poco contraste | Botones verdes y grises del texto con contraste AA (solo modo claro). |
+| 10 | General | "Hace un momento" en préstamos de horas distintas | La última hora se cuenta en minutos ("hace 20 min"). |
+| 11 | General | La ayuda describía el flujo anterior | La ayuda (botón *Ayuda*) se ordena por tarea y explica lo nuevo: buscar personas, poner en espera, corregir, revertir, notas, recordatorios y reportes de inventario. La versión testeada conserva la ayuda original. |
 
 Código: catálogo en `src/modules/prestamos/novedades.js`; capa de versiones en `src/novedades/`
 (`useNovedad`, `SoloConMejora`, `novedadActiva`, `MarcaNuevo`); corrección en

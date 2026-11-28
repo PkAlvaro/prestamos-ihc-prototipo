@@ -30,12 +30,12 @@ describe('versiones Testeada / Ajustada', () => {
 
   it('la marca dice qué ajuste es y desaparece al apagar las marcas', () => {
     conVersiones(<MarcaNuevo novedad="corregir-prestamo" />)
-    expect(screen.getByText('Ajuste 1')).toHaveProperty(
+    expect(screen.getByText('Ajuste 4')).toHaveProperty(
       'title',
-      'Ajuste 1: Corregir un préstamo sin registrar una devolución'
+      'Ajuste 4: Corregir un préstamo sin registrar una devolución'
     )
     act(() => actualizarEstado({ marcas: false }))
-    expect(screen.queryByText('Ajuste 1')).toBeNull()
+    expect(screen.queryByText('Ajuste 4')).toBeNull()
   })
 
   it('en la versión testeada se ve lo de antes, sin marcas, y el interruptor cambia de versión', () => {
@@ -51,7 +51,7 @@ describe('versiones Testeada / Ajustada', () => {
     expect(screen.getByText('después')).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: 'Testeada' }))
     expect(screen.getByText('antes')).toBeTruthy()
-    expect(screen.queryByText('Ajuste 1')).toBeNull()
+    expect(screen.queryByText('Ajuste 4')).toBeNull()
     expect(novedadActiva('corregir-prestamo')).toBe(false)
     expect(document.documentElement.dataset.version).toBe('testeada')
     fireEvent.click(screen.getByRole('radio', { name: 'Ajustada' }))
@@ -59,14 +59,14 @@ describe('versiones Testeada / Ajustada', () => {
     expect(document.documentElement.dataset.version).toBe('ajustada')
   })
 
-  it('ajuste 8: "hace…" cuenta minutos solo en la versión ajustada', () => {
+  it('ajuste 10: "hace…" cuenta minutos solo en la versión ajustada', () => {
     const hace20 = new Date(Date.now() - 20 * 60000).toISOString()
     expect(haceCuanto(hace20)).toBe('hace 20 min')
     act(() => actualizarEstado({ modo: 'testeada' }))
     expect(haceCuanto(hace20)).toBe('hace un momento')
   })
 
-  it('ajuste 12: la lista se llama "Movimientos de hoy" y en la testeada "del turno"', () => {
+  it('ajuste 7: la lista se llama "Movimientos de hoy" y en la testeada "del turno"', () => {
     conVersiones(<MovimientosTurno movimientos={[]} onRevertir={() => {}} />)
     expect(screen.getByRole('complementary', { name: 'Movimientos de hoy' })).toBeTruthy()
     act(() => actualizarEstado({ modo: 'testeada' }))

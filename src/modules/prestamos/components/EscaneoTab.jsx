@@ -76,7 +76,7 @@ export default function EscaneoTab({ ctx, cn }) {
 
   const totalUnidades = articulosEscaneados.reduce((sum, a) => sum + a.cantidad, 0)
   const { activa: identidadClara } = useNovedad('identidad-persona')
-  // Ajuste 5: lo recién agregado al carrito se resalta un momento
+  // Ajuste 2: lo recién agregado al carrito se resalta un momento
   const { activa: resaltarAgregado } = useNovedad('confirmar-seleccion')
   const [recienAgregado, setRecienAgregado] = useState(null)
   const cantidadesPrevias = React.useRef({})

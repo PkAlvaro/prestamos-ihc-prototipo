@@ -165,7 +165,7 @@ const normalizeStr = s => (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 
 function RecordatoriosView({ ctx }) {
   const { prestamosVencidos, loadPrestamosData, setRecordatorioModal } = ctx
-  // Ajuste 10: antes de enviar se ve el mensaje y se confirma
+  // Ajuste 8: antes de enviar se ve el mensaje y se confirma
   const { activa: conVistaPrevia } = useNovedad('recordatorio-vencidos')
   const [selected, setSelected] = useState(new Set())
   const [sending, setSending] = useState(false)

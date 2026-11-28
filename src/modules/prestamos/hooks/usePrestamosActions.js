@@ -282,7 +282,7 @@ export function usePrestamosActions() {
           })
         } else {
           escaneo.setEstudianteEscaneado(result.estudiante)
-          // Ajuste 5: confirmar a quién se está atendiendo
+          // Ajuste 2: confirmar a quién se está atendiendo
           if (novedadActiva('confirmar-seleccion')) {
             toast.success(`Atendiendo a ${result.estudiante.nombre} (${result.estudiante.rut})`)
           }
@@ -335,7 +335,7 @@ export function usePrestamosActions() {
     }
     escaneo.setArticuloEscaneado(articulo)
     escaneo.setSmartInput('')
-    // Ajuste 5: confirmar lo que se agregó al préstamo
+    // Ajuste 2: confirmar lo que se agregó al préstamo
     if (novedadActiva('confirmar-seleccion')) {
       const total = cantidadActual + cantidad
       toast.success(
@@ -749,7 +749,7 @@ export function usePrestamosActions() {
     }
   }
 
-  // --- RECORDATORIO POR CORREO A VENCIDOS (ajuste 10) ---
+  // --- RECORDATORIO POR CORREO A VENCIDOS (ajuste 8) ---
 
   const [recordatorioModal, setRecordatorioModal] = useState(null) // { preseleccion } | null
 
@@ -789,7 +789,7 @@ export function usePrestamosActions() {
     }
   }
 
-  // --- CORREGIR UN PRÉSTAMO REGISTRADO (ajuste 1) ---
+  // --- CORREGIR UN PRÉSTAMO REGISTRADO (ajuste 4) ---
   // Devuelven true si se guardó (el modal se cierra) o false (queda abierto).
 
   const [corregirModal, setCorregirModal] = useState(null) // prestamo | null

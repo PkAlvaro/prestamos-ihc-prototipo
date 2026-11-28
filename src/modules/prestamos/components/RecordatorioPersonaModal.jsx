@@ -7,7 +7,7 @@ import { RESPONDER_A, asuntoRecordatorio, mensajeRecordatorio } from '../utils/r
 const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
 
 /**
- * Ajuste 10: recordatorio a una persona con sus préstamos vencidos. El asunto y
+ * Ajuste 8: recordatorio a una persona con sus préstamos vencidos. El asunto y
  * el mensaje vienen escritos con el detalle de cada préstamo y se pueden editar;
  * antes de enviar se revisa el correo final. Las respuestas llegan a cai@caiuc.cl.
  */

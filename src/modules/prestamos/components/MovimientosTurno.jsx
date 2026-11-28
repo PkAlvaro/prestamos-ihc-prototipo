@@ -67,7 +67,7 @@ function Movimiento({ m, onRevertir }) {
  * revertir, y la reversión queda registrada con quién la hizo y a qué hora.
  */
 export default function MovimientosTurno({ movimientos = [], onRevertir }) {
-  // Ajuste 12: la lista es del día calendario (se vacía a medianoche), no de un turno
+  // Ajuste 7: la lista es del día calendario (se vacía a medianoche), no de un turno
   const { activa: deHoy } = useNovedad('movimientos-hoy')
   const titulo = deHoy ? 'Movimientos de hoy' : 'Movimientos del turno'
   // Junto a la lista en pantallas anchas va abierto; en las demás va sobre la lista,

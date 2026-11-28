@@ -148,7 +148,7 @@ export default function SugerenciasBusqueda({
   onPersona,
   onMaterial,
 }) {
-  // Ajuste 3: carrera, préstamos activos y aviso de nombres parecidos
+  // Ajuste 1: carrera, préstamos activos y aviso de nombres parecidos
   const { activa: detalle } = useNovedad('identidad-persona')
   const repetidos = {}
   for (const p of personas)
