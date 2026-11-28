@@ -351,10 +351,11 @@ export default function ArticulosTab({ ctx, cn }) {
                   </div>
                 </div>
                 {stockDirecto ? (
-                  <div className="flex items-center gap-1.5">
-                    <HistorialStock articuloId={articulo.id} total={articulo.stock_total} />
-                    <MarcaNuevo novedad="stock-directo" className="mt-3" />
-                  </div>
+                  <HistorialStock
+                    articuloId={articulo.id}
+                    total={articulo.stock_total}
+                    marca={<MarcaNuevo novedad="stock-directo" />}
+                  />
                 ) : (
                   !articulo.reporte_pendiente && (
                     <button

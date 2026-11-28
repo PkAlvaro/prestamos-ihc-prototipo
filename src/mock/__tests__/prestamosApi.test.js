@@ -324,10 +324,20 @@ describe('API simulada de préstamos', () => {
     const [ultimo, ...resto] = await prestamosApi.listarAjustesStock(art.id)
     expect(ultimo).toMatchObject({ antes, despues: antes + 1 })
     expect(resto.every(a => a.despues !== a.antes)).toBe(true)
-    await prestamosApi.actualizarArticulo(art.id, { stock_total: antes })
-    expect((await prestamosApi.listarAjustesStock(art.id))[0]).toMatchObject({
-      antes: antes + 1,
-      despues: antes,
-    })
+  })
+
+  it('los clics seguidos sobre el total se juntan en una fila, y si se anulan se quitan', async () => {
+    const art = db.articulos.find(a => a.stock_disponible > 1 && a.id !== db.articulos[0].id)
+    const inicial = art.stock_total
+    const filas = async () => (await prestamosApi.listarAjustesStock(art.id)).length
+    const antes = await filas()
+    await prestamosApi.actualizarArticulo(art.id, { stock_total: inicial + 1 })
+    await prestamosApi.actualizarArticulo(art.id, { stock_total: inicial + 2 })
+    await prestamosApi.actualizarArticulo(art.id, { stock_total: inicial + 1 })
+    const [fila] = await prestamosApi.listarAjustesStock(art.id)
+    expect(await filas()).toBe(antes + 1)
+    expect(fila).toMatchObject({ antes: inicial, despues: inicial + 1 })
+    await prestamosApi.actualizarArticulo(art.id, { stock_total: inicial })
+    expect(await filas()).toBe(antes) // cambio neto cero: no queda fila
   })
 })

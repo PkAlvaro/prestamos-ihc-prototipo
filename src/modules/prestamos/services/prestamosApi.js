@@ -234,6 +234,43 @@ function conReportePendiente(articulo) {
 
 const esDeHoy = iso => !!iso && iso.slice(0, 10) === ahoraIso().slice(0, 10)
 
+// Clics seguidos sobre − / + del mismo artículo y persona se juntan en una fila
+const VENTANA_AJUSTE_MS = 2 * 60 * 1000
+
+/**
+ * Registra un cambio del stock total en el historial. Si la misma persona ajustó
+ * el mismo artículo hace menos de 2 minutos, se actualiza esa fila (antes → ahora
+ * neto) en vez de agregar otra; si el cambio neto queda en cero, la fila se quita.
+ */
+function registrarAjusteStock(articuloId, antes, despues) {
+  db.ajustesStock ||= []
+  const ahora = ahoraIso()
+  const ultimo = db.ajustesStock
+    .filter(a => a.articulo_id === articuloId)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id)[0]
+  const reciente =
+    ultimo &&
+    ultimo.registrado_por === RESPONSABLE.nombre &&
+    ultimo.despues === antes &&
+    new Date(ahora) - new Date(ultimo.fecha) < VENTANA_AJUSTE_MS
+  if (reciente) {
+    ultimo.despues = despues
+    ultimo.fecha = ahora
+    if (ultimo.antes === ultimo.despues) {
+      db.ajustesStock = db.ajustesStock.filter(a => a.id !== ultimo.id)
+    }
+    return
+  }
+  db.ajustesStock.push({
+    id: siguienteId(db.ajustesStock),
+    articulo_id: articuloId,
+    antes,
+    despues,
+    registrado_por: RESPONSABLE.nombre,
+    fecha: ahora,
+  })
+}
+
 /** Ejecuta una mutación; los `throw [status, detail]` se convierten en error tipo Axios. */
 function mutar(fn) {
   try {
@@ -462,17 +499,8 @@ export const prestamosApi = {
       const antes = art.stock_total
       Object.assign(art, data)
       recalcularStock(art)
-      // Cada cambio del total queda registrado (historial de stock)
       if (data.stock_total != null && Number(data.stock_total) !== antes) {
-        db.ajustesStock ||= []
-        db.ajustesStock.push({
-          id: siguienteId(db.ajustesStock),
-          articulo_id: art.id,
-          antes,
-          despues: Number(data.stock_total),
-          registrado_por: RESPONSABLE.nombre,
-          fecha: ahoraIso(),
-        })
+        registrarAjusteStock(art.id, antes, Number(data.stock_total))
       }
       return art
     }),
