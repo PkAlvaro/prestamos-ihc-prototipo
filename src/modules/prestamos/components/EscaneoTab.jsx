@@ -70,12 +70,15 @@ export default function EscaneoTab({ ctx, cn }) {
     handleDescartarAtencion,
     personasSugeridas,
     prestamosActivos,
+    handleIncrementarStockArticulo,
     handleSeleccionarPersona,
     setReportarDiferenciaDe,
   } = ctx
 
   const totalUnidades = articulosEscaneados.reduce((sum, a) => sum + a.cantidad, 0)
   const { activa: identidadClara } = useNovedad('identidad-persona')
+  // Ajuste 10: el total del inventario se ajusta aquí mismo (con historial), sin reportes
+  const { activa: stockDirecto } = useNovedad('stock-directo')
   // Ajuste 3: lo recién agregado al carrito se resalta un momento
   const { activa: resaltarAgregado } = useNovedad('confirmar-seleccion')
   const [recienAgregado, setRecienAgregado] = useState(null)
@@ -290,10 +293,40 @@ export default function EscaneoTab({ ctx, cn }) {
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  {pendingArticulo.reporte_pendiente && (
-                    <div className="mb-3">
-                      <AvisoPorRevisar articulo={pendingArticulo} />
+                  {stockDirecto ? (
+                    <div className="mb-3 flex items-center justify-between gap-2 text-xs text-gray-600">
+                      <span className="flex items-center gap-1.5">
+                        Total en inventario <MarcaNuevo novedad="stock-directo" />
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleIncrementarStockArticulo(pendingArticulo, -1)}
+                          disabled={pendingArticulo.stock_disponible <= 0}
+                          aria-label="Restar 1 al total"
+                          className="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed font-bold cursor-pointer"
+                        >
+                          −
+                        </button>
+                        <span className="w-8 text-center text-sm font-bold text-cai-black tabular-nums">
+                          {pendingArticulo.stock_total}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleIncrementarStockArticulo(pendingArticulo, 1)}
+                          aria-label="Sumar 1 al total"
+                          className="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </span>
                     </div>
+                  ) : (
+                    pendingArticulo.reporte_pendiente && (
+                      <div className="mb-3">
+                        <AvisoPorRevisar articulo={pendingArticulo} />
+                      </div>
+                    )
                   )}
                   {pendingMaxCantidad > 0 && (
                     <div className="flex items-center gap-2">
@@ -346,7 +379,7 @@ export default function EscaneoTab({ ctx, cn }) {
                       </button>
                     </div>
                   )}
-                  {!pendingArticulo.reporte_pendiente && (
+                  {!stockDirecto && !pendingArticulo.reporte_pendiente && (
                     <button
                       type="button"
                       onClick={() => {

@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import MensajeListaVacia from './MensajeListaVacia'
 import OtrosNombresModal from './OtrosNombresModal'
 import { AvisoPorRevisar } from './DisponibilidadPorRevisar'
+import HistorialStock from './HistorialStock'
+import { MarcaNuevo, useNovedad } from '../../../novedades'
 import useEscape from '../hooks/useEscape'
 import {
   Package,
@@ -55,6 +57,8 @@ export default function ArticulosTab({ ctx, cn }) {
     setReportarDiferenciaDe,
     setRevisarReporteDe,
   } = ctx
+  // Ajuste 10: ajustar el total directo con historial, en vez de reportar diferencias
+  const { activa: stockDirecto } = useNovedad('stock-directo')
   const [otrosNombresDe, setOtrosNombresDe] = useState(null) // articulo | null
 
   useEscape(cancelEliminarArticulo, !!deleteArticuloPending)
@@ -293,9 +297,11 @@ export default function ArticulosTab({ ctx, cn }) {
                     <span>Agregar otros nombres</span>
                   )}
                 </button>
-                <div className="mb-3">
-                  <AvisoPorRevisar articulo={articulo} onRevisar={setRevisarReporteDe} />
-                </div>
+                {!stockDirecto && (
+                  <div className="mb-3">
+                    <AvisoPorRevisar articulo={articulo} onRevisar={setRevisarReporteDe} />
+                  </div>
+                )}
                 <div className="grid grid-cols-3 gap-2">
                   <div className="bg-gray-50/80 rounded-xl p-2.5 text-center border border-gray-100">
                     <div className="flex items-center justify-center gap-1">
@@ -344,13 +350,20 @@ export default function ArticulosTab({ ctx, cn }) {
                     </p>
                   </div>
                 </div>
-                {!articulo.reporte_pendiente && (
-                  <button
-                    onClick={() => setReportarDiferenciaDe(articulo)}
-                    className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 hover:text-orange-700 cursor-pointer transition-colors duration-[120ms]"
-                  >
-                    <Eye className="w-3.5 h-3.5" /> Reportar diferencia de disponibilidad
-                  </button>
+                {stockDirecto ? (
+                  <div className="flex items-center gap-1.5">
+                    <HistorialStock articuloId={articulo.id} total={articulo.stock_total} />
+                    <MarcaNuevo novedad="stock-directo" className="mt-3" />
+                  </div>
+                ) : (
+                  !articulo.reporte_pendiente && (
+                    <button
+                      onClick={() => setReportarDiferenciaDe(articulo)}
+                      className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 hover:text-orange-700 cursor-pointer transition-colors duration-[120ms]"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> Reportar diferencia de disponibilidad
+                    </button>
+                  )
                 )}
               </div>
             ))}

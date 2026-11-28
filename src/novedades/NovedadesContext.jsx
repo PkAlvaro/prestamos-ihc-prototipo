@@ -16,7 +16,7 @@ const NovedadesContext = createContext(null)
  */
 export function NovedadesProvider({ catalogo, children }) {
   const estado = useSyncExternalStore(suscribir, obtenerEstado)
-  // Los estilos que cambian por versión (ajuste 10, contraste) cuelgan de <html data-version>
+  // Los estilos que cambian por versión (ajuste 11, contraste) cuelgan de <html data-version>
   useEffect(() => {
     document.documentElement.dataset.version = estado.modo
   }, [estado.modo])

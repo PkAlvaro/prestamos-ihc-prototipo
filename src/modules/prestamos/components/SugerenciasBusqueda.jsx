@@ -7,6 +7,7 @@ const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
 
 /** Fila de un material sugerido: nombre, código, disponibilidad y, si aplica, por qué coincide. */
 export function FilaMaterial({ art, resaltado = false, onElegir, onResaltar }) {
+  const { activa: stockDirecto } = useNovedad('stock-directo')
   const sinUnidades = art.stock_disponible <= 0
   return (
     <button
@@ -31,7 +32,7 @@ export function FilaMaterial({ art, resaltado = false, onElegir, onResaltar }) {
             ? 'Sin unidades libres'
             : `${art.stock_disponible} disponible${art.stock_disponible !== 1 ? 's' : ''}`}
         </p>
-        {art.reporte_pendiente && (
+        {!stockDirecto && art.reporte_pendiente && (
           <div className="mt-1">
             <AvisoPorRevisar articulo={art} compacto />
           </div>

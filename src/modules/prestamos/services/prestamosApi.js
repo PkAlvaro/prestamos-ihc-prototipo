@@ -459,10 +459,31 @@ export const prestamosApi = {
       if (data.stock_total != null && Number(data.stock_total) < stockEnUso(art.id)) {
         throw [400, `No puedes dejar el stock bajo las ${stockEnUso(art.id)} unidades prestadas`]
       }
+      const antes = art.stock_total
       Object.assign(art, data)
       recalcularStock(art)
+      // Cada cambio del total queda registrado (historial de stock)
+      if (data.stock_total != null && Number(data.stock_total) !== antes) {
+        db.ajustesStock ||= []
+        db.ajustesStock.push({
+          id: siguienteId(db.ajustesStock),
+          articulo_id: art.id,
+          antes,
+          despues: Number(data.stock_total),
+          registrado_por: RESPONSABLE.nombre,
+          fecha: ahoraIso(),
+        })
+      }
       return art
     }),
+
+  /** Cambios del stock total de un artículo, el más reciente primero. */
+  listarAjustesStock: async articuloId =>
+    leer(() =>
+      (db.ajustesStock ?? [])
+        .filter(a => a.articulo_id === Number(articuloId))
+        .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id)
+    ),
 
   eliminarArticulo: async (id, { forzoso = false } = {}) =>
     mutar(() => {

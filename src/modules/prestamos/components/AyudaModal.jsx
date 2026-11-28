@@ -33,7 +33,7 @@ const SECCIONES_TESTEADA = [
   },
 ]
 
-/** Ajuste 12: ayuda de la versión ajustada, ordenada por tarea. */
+/** Ajuste 13: ayuda de la versión ajustada, ordenada por tarea. */
 const SECCIONES_AJUSTADA = [
   {
     titulo: 'Prestar',
@@ -75,7 +75,7 @@ const SECCIONES_AJUSTADA = [
   {
     titulo: 'Inventario',
     texto:
-      'En "Stock", cada formulario avisa qué falta en cada campo sin borrar lo escrito. Si lo que ves en el estante no coincide con el sistema, usa "Reportar diferencia de disponibilidad".',
+      'Si lo que ves en el estante no coincide con el sistema, ajusta el total con − / + al elegir el material, o en "Stock". Cada cambio queda en el "Historial de stock". Los formularios de "Stock" avisan qué falta en cada campo sin borrar lo escrito.',
   },
 ]
 

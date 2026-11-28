@@ -49,6 +49,7 @@ const ESPERA = {
     screen.getByRole('button', { name: /Movimientos de hoy/ }).getAttribute('aria-expanded') ===
     'true',
   'recordatorio-vencidos': () => screen.getByText(/^Recordar a /),
+  'stock-directo': () => screen.getByText('Total en inventario'),
   contraste: () => screen.getByRole('button', { name: /Realizar Préstamo/ }),
   'hora-prestamo': () => screen.getAllByText(/hace \d+ (min|h)|hace \d+ días?/).length > 0,
   ayuda: () => screen.getByText('Si alguien tiene que esperar'),

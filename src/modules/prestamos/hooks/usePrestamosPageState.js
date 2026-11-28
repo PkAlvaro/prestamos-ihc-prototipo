@@ -582,6 +582,15 @@ export function usePrestamosPageState(onBack) {
     return Math.max(disponibleRestante, 1)
   }, [pendingArticulo, articulosEscaneados])
 
+  // Si el artículo elegido cambia (p. ej. se ajustó su total), el selector usa el dato nuevo
+  React.useEffect(() => {
+    setPendingArticulo(prev => {
+      if (!prev) return prev
+      const actualizado = prestamosArticulos.find(a => a.id === prev.id)
+      return actualizado && actualizado !== prev ? { ...prev, ...actualizado } : prev
+    })
+  }, [prestamosArticulos])
+
   const handleSuggestionClick = articulo => {
     setShowSuggestions(false)
     setSmartInput('')

@@ -59,7 +59,7 @@ describe('versiones Testeada / Ajustada', () => {
     expect(document.documentElement.dataset.version).toBe('ajustada')
   })
 
-  it('ajuste 11: "hace…" cuenta minutos solo en la versión ajustada', () => {
+  it('ajuste 12: "hace…" cuenta minutos solo en la versión ajustada', () => {
     const hace20 = new Date(Date.now() - 20 * 60000).toISOString()
     expect(haceCuanto(hace20)).toBe('hace 20 min')
     act(() => actualizarEstado({ modo: 'testeada' }))

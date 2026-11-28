@@ -528,7 +528,7 @@
   animation: toast-in 150ms ease-out;
 }
 
-/* ── Ajuste 10 (testeo): contraste AA en la versión ajustada, modo claro ──
+/* ── Ajuste 11 (testeo): contraste AA en la versión ajustada, modo claro ──
  * Texto blanco sobre emerald-500 queda en ~2,5:1; emerald-700 llega a ~5,5:1.
  * Los grises 300/400 del texto pasan a 500/600 (≥ 4,5:1 sobre blanco). El modo
  * oscuro tiene sus propios colores y no se toca. */

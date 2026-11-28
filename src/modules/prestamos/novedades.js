@@ -40,6 +40,12 @@ function prepararGruposBarra(ctx) {
   ctx.smartInputRef?.current?.focus()
 }
 
+function prepararStockDirecto(ctx) {
+  const art = (ctx.prestamosArticulos ?? []).find(a => a.stock_disponible > 0)
+  if (!art) return false
+  ctx.handleSuggestionClick(art)
+}
+
 function prepararStockCalculadoras(ctx) {
   ctx.setStockSearchQuery('calculadora')
 }
@@ -73,7 +79,13 @@ function prepararAyuda(_ctx, ui) {
 }
 
 /** Grupos en que se muestran los ajustes en el inicio, en este orden. */
-export const GRUPOS_AJUSTES = ['Prestar', 'Corregir y devolver', 'Vencidos', 'General']
+export const GRUPOS_AJUSTES = [
+  'Prestar',
+  'Corregir y devolver',
+  'Vencidos',
+  'Inventario',
+  'General',
+]
 
 // `porque`: el hallazgo del testeo que motivó el ajuste. `tab`: pantalla donde se ve.
 export const NOVEDADES_PRESTAMOS = [
@@ -172,8 +184,19 @@ export const NOVEDADES_PRESTAMOS = [
     preparar: prepararRecordatorio,
   },
   {
-    id: 'contraste',
+    id: 'stock-directo',
     numero: 10,
+    grupo: 'Inventario',
+    tab: 'escaneo',
+    titulo: 'Ajustar el total ahí mismo, con historial',
+    porque: 'Reportar una diferencia que el mismo miembro puede corregir era un paso de más.',
+    pista:
+      'Al elegir un material, su total se ajusta con − / + sin ir a Stock. En Stock, «Historial de stock» muestra cada cambio.',
+    preparar: prepararStockDirecto,
+  },
+  {
+    id: 'contraste',
+    numero: 11,
     grupo: 'General',
     tab: 'escaneo',
     titulo: 'Más contraste en botones y textos',
@@ -184,7 +207,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'hora-prestamo',
-    numero: 11,
+    numero: 12,
     grupo: 'General',
     tab: 'activos',
     titulo: '"Hace 20 min" en vez de "hace un momento"',
@@ -194,7 +217,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'ayuda',
-    numero: 12,
+    numero: 13,
     grupo: 'General',
     tab: 'escaneo',
     titulo: 'Ayuda actualizada',

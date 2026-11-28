@@ -315,4 +315,19 @@ describe('API simulada de préstamos', () => {
       prestamosApi.enviarRecordatorioPersona(venc.estudiante_id, { asunto: ' ', mensaje: 'x' })
     ).rejects.toMatchObject({ response: { status: 400 } })
   })
+
+  it('cada cambio del total de un artículo queda en su historial de stock', async () => {
+    const art = db.articulos.find(a => a.stock_disponible > 0)
+    const antes = art.stock_total
+    await prestamosApi.actualizarArticulo(art.id, { stock_total: antes + 1 })
+    await prestamosApi.actualizarArticulo(art.id, { nombre: art.nombre }) // sin cambio de total
+    const [ultimo, ...resto] = await prestamosApi.listarAjustesStock(art.id)
+    expect(ultimo).toMatchObject({ antes, despues: antes + 1 })
+    expect(resto.every(a => a.despues !== a.antes)).toBe(true)
+    await prestamosApi.actualizarArticulo(art.id, { stock_total: antes })
+    expect((await prestamosApi.listarAjustesStock(art.id))[0]).toMatchObject({
+      antes: antes + 1,
+      despues: antes,
+    })
+  })
 })
