@@ -18,6 +18,7 @@ import ConfirmDialog from './ConfirmDialog'
 import ConfirmarDevolucionModal from './ConfirmarDevolucionModal'
 import CorregirPrestamoModal from './CorregirPrestamoModal'
 import RecordatorioVencidosModal from './RecordatorioVencidosModal'
+import RecordatorioPersonaModal from './RecordatorioPersonaModal'
 import { PonerEnEsperaBoton } from './AtencionesEnEspera'
 import {
   NuevoArticuloForm,
@@ -141,6 +142,13 @@ export default function PrestamosModals({ ctx }) {
           preseleccion={ctx.recordatorioModal.preseleccion}
           onEnviar={ctx.handleEnviarRecordatorios}
           onClose={() => ctx.setRecordatorioModal(null)}
+        />
+      )}
+      {ctx.recordatorioPersona && (
+        <RecordatorioPersonaModal
+          prestamos={ctx.recordatorioPersona}
+          onEnviar={ctx.handleEnviarRecordatorioPersona}
+          onClose={() => ctx.setRecordatorioPersona(null)}
         />
       )}
       {ctx.corregirModal && (

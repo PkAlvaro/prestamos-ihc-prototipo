@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import useEscape from '../hooks/useEscape'
 import { MarcaNuevo } from '../../../novedades'
 import { formatFechaHora } from '../utils/fechas'
-import { asuntoRecordatorio } from '../services/prestamosApi'
+import { RESPONDER_A, asuntoRecordatorio } from '../utils/recordatorio'
 
 const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
 const plural = (n, palabra) => `${n} ${palabra}${n !== 1 ? 's' : ''}`
@@ -38,7 +38,8 @@ function VistaPreviaCorreo({ persona }) {
   return (
     <div className="rounded-xl bg-cai-surface px-4 py-3 text-xs text-gray-700 space-y-2">
       <p className="text-gray-600">
-        Para <span className="font-semibold text-cai-black">{persona.email}</span>
+        Para <span className="font-semibold text-cai-black">{persona.email}</span> · responde a{' '}
+        {RESPONDER_A}
       </p>
       <p className="font-semibold text-cai-black">
         {asuntoRecordatorio(persona.prestamos.map(p => p.articulo_nombre))}

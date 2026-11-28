@@ -101,7 +101,7 @@ análisis de hallazgos.
 | 7 | «Calculadora científica #1 / #2» separadas | Una sola «Calculadora científica». Es un cambio de datos: aplica a ambas versiones. |
 | 8 | "Hace un momento" en préstamos de horas distintas | La última hora se cuenta en minutos ("hace 20 min"). |
 | 9 | «¿Para qué sirve traspasar?» | "Transferir" pasa a **Pasar a otra persona** (en el menú ⋯), con explicación. |
-| 10 | Pedido del equipo: avisar a quienes no han devuelto | **Recordar por correo** en Vencidos (a todos o por persona): **un correo por persona** con todos sus vencidos y la multa total; se elige a quién, se ve el correo tal como llegará y se confirma antes de enviar. En Mailing, *Notificar* pasa por el mismo flujo. El sistema real envía uno por préstamo: llevarlo a producción requiere una plantilla y un endpoint nuevos. |
+| 10 | Pedido del equipo: avisar a quienes no han devuelto | **Recordar** en cada persona de Vencidos abre un correo individual con el detalle de sus préstamos, con asunto y mensaje editables, revisión antes de enviar y respuesta a cai@caiuc.cl. **Recordar por correo** (arriba) avisa a varios a la vez: **un correo por persona** con todos sus vencidos y la multa total; se elige a quién, se ve el correo tal como llegará y se confirma antes de enviar. En Mailing, *Notificar* pasa por el mismo flujo. El sistema real envía uno por préstamo: llevarlo a producción requiere una plantilla y un endpoint nuevos. |
 
 Código: catálogo en `src/modules/prestamos/novedades.js`; capa de versiones en `src/novedades/`
 (`useNovedad`, `SoloConMejora`, `novedadActiva`, `MarcaNuevo`); corrección en

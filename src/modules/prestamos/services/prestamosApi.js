@@ -17,6 +17,7 @@ import {
   MULTA_MAXIMA,
 } from '../../../mock/db'
 import { CARRERAS } from '../constants'
+import { RESPONDER_A, asuntoRecordatorio } from '../utils/recordatorio'
 import { terminosAlternativos } from '../utils/sinonimos'
 import { PREFIJOS_CODIGO } from '../../../mock/seed'
 
@@ -1325,11 +1326,34 @@ export const prestamosApi = {
           est.email,
           'recordatorio_vencido',
           suyos[0].id,
-          asuntoRecordatorio(suyos.map(p => articuloPorId(p.articulo_id)?.nombre ?? 'artículo'))
+          asuntoRecordatorio(suyos.map(p => articuloPorId(p.articulo_id)?.nombre ?? 'artículo')),
+          { reply_to: RESPONDER_A }
         )
         enviados++
       }
       return { enviados, sin_email }
+    }),
+
+  /**
+   * Ajuste 10: recordatorio a una persona con asunto y mensaje escritos (o
+   * editados) por el encargado. Las respuestas llegan a cai@caiuc.cl.
+   */
+  enviarRecordatorioPersona: async (estudianteId, { asunto, mensaje }) =>
+    mutar(() => {
+      const est = estudiantePorId(Number(estudianteId))
+      if (!est) throw [404, 'Estudiante no encontrado']
+      if (!est.email) throw [400, 'La persona no tiene correo registrado']
+      if (!(asunto || '').trim() || !(mensaje || '').trim()) {
+        throw [400, 'El asunto y el mensaje no pueden quedar vacíos']
+      }
+      const suyos = db.prestamos.filter(p => p.estudiante_id === est.id && p.estado === 'VENCIDO')
+      const ahora = ahoraIso()
+      for (const p of suyos) p.ultima_notificacion = ahora
+      registrarCorreo(est.email, 'recordatorio_vencido', suyos[0]?.id ?? null, asunto.trim(), {
+        reply_to: RESPONDER_A,
+        body: mensaje.trim(),
+      })
+      return { enviado: true, para: est.email }
     }),
 
   actualizarEmailEstudiante: async (estudianteId, email) =>
@@ -1428,13 +1452,7 @@ function prestamosDeGrupo(grupo, inicio, fin) {
   )
 }
 
-/** Asunto del recordatorio por persona: el artículo si es uno, o cuántos son. */
-export const asuntoRecordatorio = articulos =>
-  articulos.length === 1
-    ? `Préstamo vencido: ${articulos[0]}, multa acumulada · CAi UC`
-    : `Tienes ${articulos.length} préstamos vencidos, multa acumulada · CAi UC`
-
-function registrarCorreo(recipient, email_type, prestamo_id, subject = null) {
+function registrarCorreo(recipient, email_type, prestamo_id, subject = null, extra = {}) {
   db.correos.unshift({
     id: siguienteId(db.correos),
     resend_id: `demo-${Date.now().toString(36)}`,
@@ -1448,5 +1466,6 @@ function registrarCorreo(recipient, email_type, prestamo_id, subject = null) {
     prestamo_id,
     sent_at: ahoraIso(),
     last_event: 'delivered',
+    ...extra,
   })
 }

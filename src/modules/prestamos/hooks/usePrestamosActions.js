@@ -770,6 +770,25 @@ export function usePrestamosActions() {
     }
   }
 
+  // Recordatorio a una sola persona, con asunto y mensaje editables
+  const [recordatorioPersona, setRecordatorioPersona] = useState(null) // prestamos | null
+
+  const handleEnviarRecordatorioPersona = async (estudianteId, { asunto, mensaje }) => {
+    try {
+      const { para } = await prestamosApi.enviarRecordatorioPersona(estudianteId, {
+        asunto,
+        mensaje,
+      })
+      toast.success(`Recordatorio enviado a ${para}`)
+      setRecordatorioPersona(null)
+      await loadPrestamosData()
+      return true
+    } catch (e) {
+      toast.error('No se pudo enviar: ' + mensajeDeError(e))
+      return false
+    }
+  }
+
   // --- CORREGIR UN PRÉSTAMO REGISTRADO (ajuste 1) ---
   // Devuelven true si se guardó (el modal se cierra) o false (queda abierto).
 
@@ -1206,6 +1225,9 @@ export function usePrestamosActions() {
     handleConfirmarTransferir,
     recordatorioModal,
     setRecordatorioModal,
+    recordatorioPersona,
+    setRecordatorioPersona,
+    handleEnviarRecordatorioPersona,
     handleEnviarRecordatorios,
     corregirModal,
     setCorregirModal,

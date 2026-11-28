@@ -284,7 +284,7 @@ function MenuMas({ children }) {
 
 /** Bloque de una persona: su cabecera con el resumen y, debajo, cada uno de sus préstamos. */
 function GrupoPersona({ prestamos, tab, cn, ctx }) {
-  const { handleAbrirDevolverTodo, setRecordatorioModal } = ctx
+  const { handleAbrirDevolverTodo, setRecordatorioPersona } = ctx
   const { activa: conRecordatorio } = useNovedad('recordatorio-vencidos')
   const vencidosConCorreo =
     tab === 'vencidos' && conRecordatorio && !!(prestamos[0].estudiante_email || '').trim()
@@ -323,9 +323,9 @@ function GrupoPersona({ prestamos, tab, cn, ctx }) {
         <div className="flex items-center gap-2">
           {vencidosConCorreo && (
             <button
-              onClick={() => setRecordatorioModal({ preseleccion: prestamos.map(p => p.id) })}
+              onClick={() => setRecordatorioPersona(prestamos)}
               className="px-2.5 py-1.5 text-gray-700 hover:bg-gray-100 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer"
-              title="Enviarle un recordatorio por correo, con vista previa"
+              title="Escribirle un recordatorio por correo con el detalle de sus vencidos"
             >
               <Mail className="w-3.5 h-3.5" /> Recordar
             </button>

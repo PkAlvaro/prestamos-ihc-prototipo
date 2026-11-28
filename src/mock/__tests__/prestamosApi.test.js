@@ -296,4 +296,23 @@ describe('API simulada de préstamos', () => {
     expect(suyos.every(p => p.ultima_notificacion)).toBe(true)
     if (suyos.length > 1) expect(db.correos[0].subject).toMatch(/^Tienes \d+ préstamos vencidos/)
   })
+
+  it('el recordatorio individual guarda asunto, mensaje y respuesta a cai@caiuc.cl', async () => {
+    const venc = db.prestamos.find(
+      p => p.estado === 'VENCIDO' && db.estudiantes.find(e => e.id === p.estudiante_id)?.email
+    )
+    const r = await prestamosApi.enviarRecordatorioPersona(venc.estudiante_id, {
+      asunto: 'Te esperamos',
+      mensaje: 'Hola, devuelve la calculadora.',
+    })
+    expect(r.enviado).toBe(true)
+    expect(db.correos[0]).toMatchObject({
+      subject: 'Te esperamos',
+      body: 'Hola, devuelve la calculadora.',
+      reply_to: 'cai@caiuc.cl',
+    })
+    await expect(
+      prestamosApi.enviarRecordatorioPersona(venc.estudiante_id, { asunto: ' ', mensaje: 'x' })
+    ).rejects.toMatchObject({ response: { status: 400 } })
+  })
 })
