@@ -20,6 +20,7 @@ import CorregirPrestamoModal from './CorregirPrestamoModal'
 import RecordatorioVencidosModal from './RecordatorioVencidosModal'
 import RecordatorioPersonaModal from './RecordatorioPersonaModal'
 import { PonerEnEsperaBoton } from './AtencionesEnEspera'
+import { useNovedad } from '../../../novedades'
 import {
   NuevoArticuloForm,
   AgregarExistenciasForm,
@@ -42,6 +43,7 @@ const CloseBtn = ({ onClick }) => (
 )
 
 export default function PrestamosModals({ ctx }) {
+  const { activa: stockDirecto } = useNovedad('stock-directo')
   const { devolucionModal, setDevolucionModal, handleConfirmarDevolucion } = ctx
   const [carreraOtro, setCarreraOtro] = useState(false)
   const [busy, guard] = useSubmitGuard()
@@ -175,9 +177,12 @@ export default function PrestamosModals({ ctx }) {
           materiales={materiales}
           onEnviar={ctx.handleCrearArticuloConDatos}
           onCerrar={() => setShowNuevoArticulo(false)}
+          // Ajuste 10: si ya existe, se ajusta su total (queda en Stock › Cambios)
+          textoExistente={stockDirecto ? 'ajusta su total' : undefined}
           onAgregarExistencias={m => {
             setShowNuevoArticulo(false)
-            ctx.setAgregarExistenciasDe({ nombre: m.nombre })
+            if (stockDirecto) setAjustarStockArticulo(m)
+            else ctx.setAgregarExistenciasDe({ nombre: m.nombre })
           }}
         />
       )}

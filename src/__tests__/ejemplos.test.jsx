@@ -77,4 +77,19 @@ describe('ejemplos en la interfaz', () => {
       await waitFor(() => expect(ESPERA[n.id]()).toBeTruthy(), { timeout: 5000 })
     }, 20000)
   }
+
+  describe('Stock en la versión ajustada', () => {
+    it('no muestra «Agregar existencias»: se ajusta el total directamente', async () => {
+      cleanup()
+      render(
+        <MemoryRouter>
+          <App />
+        </MemoryRouter>
+      )
+      const sec = screen.getByRole('region', { name: 'Cambios tras el testeo' })
+      fireEvent.click(within(sec).getByRole('link', { name: /Una sola «Calculadora científica»/ }))
+      await screen.findByRole('button', { name: /Nuevo artículo/ }, { timeout: 4000 })
+      expect(screen.queryByRole('button', { name: /Agregar existencias/ })).toBeNull()
+    }, 20000)
+  })
 })

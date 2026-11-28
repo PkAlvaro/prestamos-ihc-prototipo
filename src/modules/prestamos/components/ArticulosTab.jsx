@@ -179,17 +179,20 @@ export default function ArticulosTab({ ctx, cn }) {
         (activeInventoryTab === 'cambios' && !stockDirecto)) && (
         <div className="space-y-4">
           <div className="flex justify-end gap-2">
-            <button
-              onClick={() => setAgregarExistenciasDe({ nombre: '' })}
-              className="relative px-4 py-2 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-700 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer"
-            >
-              <PackagePlus className="w-4 h-4" /> Agregar existencias
-            </button>
+            {/* Ajuste 10: sumar unidades ya se hace con − / + o tocando el total */}
+            {!stockDirecto && (
+              <button
+                onClick={() => setAgregarExistenciasDe({ nombre: '' })}
+                className="relative px-4 py-2 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-700 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <PackagePlus className="w-4 h-4" /> Agregar existencias
+              </button>
+            )}
             <button
               onClick={() => setShowNuevoArticulo(true)}
               className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm"
             >
-              <Plus className="w-4 h-4" /> Nuevo Artículo
+              <Plus className="w-4 h-4" /> {stockDirecto ? 'Nuevo artículo' : 'Nuevo Artículo'}
             </button>
           </div>
           <div className="relative">

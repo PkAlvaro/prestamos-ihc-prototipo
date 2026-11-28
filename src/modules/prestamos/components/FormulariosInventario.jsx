@@ -32,7 +32,13 @@ function Aviso({ children }) {
   )
 }
 
-export function NuevoArticuloForm({ materiales, onEnviar, onCerrar, onAgregarExistencias }) {
+export function NuevoArticuloForm({
+  materiales,
+  onEnviar,
+  onCerrar,
+  onAgregarExistencias,
+  textoExistente = 'agrégale existencias',
+}) {
   return (
     <FormularioValidado
       titulo="Nuevo artículo"
@@ -73,7 +79,7 @@ export function NuevoArticuloForm({ materiales, onEnviar, onCerrar, onAgregarExi
                   onClick={() => onAgregarExistencias(existente)}
                   className="underline font-bold cursor-pointer"
                 >
-                  agrégale existencias
+                  {textoExistente}
                 </button>{' '}
                 en vez de crear otro.
               </Aviso>
