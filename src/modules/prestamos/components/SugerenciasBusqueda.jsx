@@ -1,5 +1,6 @@
 import React from 'react'
 import { Package, User } from 'lucide-react'
+import { MarcaNuevo, useNovedad } from '../../../novedades'
 import { AvisoPorRevisar } from './DisponibilidadPorRevisar'
 
 const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
@@ -53,7 +54,17 @@ export function FilaMaterial({ art, resaltado = false, onElegir, onResaltar }) {
   )
 }
 
-function FilaPersona({ persona, resaltado, onElegir, onResaltar }) {
+/** Nombre de pila y primer apellido, sin tildes: "Catalina Pizarro". */
+const nombreCorto = n =>
+  String(n ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(/\s+/)
+    .slice(0, 2)
+    .join(' ')
+
+function FilaPersona({ persona, resaltado, onElegir, onResaltar, activos, homonimo, detalle }) {
   return (
     <button
       role="option"
@@ -67,7 +78,27 @@ function FilaPersona({ persona, resaltado, onElegir, onResaltar }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold truncate text-cai-black">{persona.nombre}</p>
-        <p className="text-[11px] font-mono text-gray-500">{persona.rut}</p>
+        <p className="text-[11px] font-mono text-gray-500">
+          {persona.rut}
+          {detalle && (
+            <span className="font-sans text-gray-600">
+              {' · '}
+              {persona.carrera || 'Sin carrera registrada'}
+            </span>
+          )}
+        </p>
+        {detalle && (
+          <p className="text-[11px] text-gray-600">
+            {activos > 0
+              ? `${activos} préstamo${activos !== 1 ? 's' : ''} activo${activos !== 1 ? 's' : ''}`
+              : 'Sin préstamos activos'}
+          </p>
+        )}
+        {detalle && homonimo && (
+          <p className="mt-1 inline-flex px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[10px] font-bold">
+            Nombre parecido a otra persona: confirma el RUT
+          </p>
+        )}
       </div>
       <div className="flex flex-col items-end gap-1 shrink-0">
         {persona.multa_acumulada > 0 && (
@@ -85,11 +116,11 @@ function FilaPersona({ persona, resaltado, onElegir, onResaltar }) {
   )
 }
 
-function Grupo({ titulo, cantidad, children }) {
+function Grupo({ titulo, cantidad, children, marca = null }) {
   return (
     <div role="group" aria-label={titulo}>
       <p className="px-5 py-1.5 bg-cai-surface border-b border-cai-border text-[10px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
-        {titulo} ({cantidad})
+        {titulo} ({cantidad}) {marca}
       </p>
       {children}
     </div>
@@ -110,12 +141,19 @@ export const itemsDeBusqueda = (personas, materiales) => [
  */
 export default function SugerenciasBusqueda({
   personas,
+  activosPorPersona = {},
   materiales,
   resaltado,
   setResaltado,
   onPersona,
   onMaterial,
 }) {
+  // Ajuste 3: carrera, préstamos activos y aviso de nombres parecidos
+  const { activa: detalle } = useNovedad('identidad-persona')
+  const repetidos = {}
+  for (const p of personas)
+    repetidos[nombreCorto(p.nombre)] = (repetidos[nombreCorto(p.nombre)] || 0) + 1
+  const marcaIdentidad = <MarcaNuevo novedad="identidad-persona" />
   return (
     <div
       role="listbox"
@@ -123,11 +161,14 @@ export default function SugerenciasBusqueda({
       className="absolute top-[100%] left-0 right-0 mt-2 rounded-xl shadow-xl overflow-hidden z-50 bg-white border border-cai-border max-h-[60vh] overflow-y-auto"
     >
       {personas.length > 0 && (
-        <Grupo titulo="Personas" cantidad={personas.length}>
+        <Grupo titulo="Personas" cantidad={personas.length} marca={detalle && marcaIdentidad}>
           {personas.map((p, i) => (
             <FilaPersona
               key={p.id}
               persona={p}
+              detalle={detalle}
+              activos={activosPorPersona[p.id] || 0}
+              homonimo={(repetidos[nombreCorto(p.nombre)] || 0) > 1}
               resaltado={resaltado === i}
               onElegir={onPersona}
               onResaltar={() => setResaltado(i)}

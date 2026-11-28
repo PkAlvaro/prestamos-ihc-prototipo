@@ -14,6 +14,7 @@ import {
   Eye,
 } from 'lucide-react'
 import InsumoRow from './InsumoRow'
+import { MarcaNuevo, useNovedad } from '../../../novedades'
 import useSubmitGuard from '../hooks/useSubmitGuard'
 import AtencionesEnEspera, { PonerEnEsperaBoton } from './AtencionesEnEspera'
 import SugerenciasBusqueda, { itemsDeBusqueda } from './SugerenciasBusqueda'
@@ -68,11 +69,34 @@ export default function EscaneoTab({ ctx, cn }) {
     handleRetomarAtencion,
     handleDescartarAtencion,
     personasSugeridas,
+    prestamosActivos,
     handleSeleccionarPersona,
     setReportarDiferenciaDe,
   } = ctx
 
   const totalUnidades = articulosEscaneados.reduce((sum, a) => sum + a.cantidad, 0)
+  const { activa: identidadClara } = useNovedad('identidad-persona')
+  // Ajuste 5: lo recién agregado al carrito se resalta un momento
+  const { activa: resaltarAgregado } = useNovedad('confirmar-seleccion')
+  const [recienAgregado, setRecienAgregado] = useState(null)
+  const cantidadesPrevias = React.useRef({})
+  React.useEffect(() => {
+    const previas = cantidadesPrevias.current
+    const cambiado = articulosEscaneados.find(a => a.cantidad > (previas[a.articulo_id] || 0))
+    cantidadesPrevias.current = Object.fromEntries(
+      articulosEscaneados.map(a => [a.articulo_id, a.cantidad])
+    )
+    if (!cambiado || !resaltarAgregado) return
+    setRecienAgregado(cambiado.articulo_id)
+    const t = setTimeout(() => setRecienAgregado(null), 1500)
+    return () => clearTimeout(t)
+  }, [articulosEscaneados, resaltarAgregado])
+  const activosPorPersona = React.useMemo(() => {
+    const cuenta = {}
+    for (const p of prestamosActivos ?? [])
+      cuenta[p.estudiante_id] = (cuenta[p.estudiante_id] || 0) + 1
+    return cuenta
+  }, [prestamosActivos])
   // Resultados de personas y materiales navegables con ↑/↓ y Enter
   const itemsBusqueda = itemsDeBusqueda(personasSugeridas, filteredSuggestions)
   const [resaltado, setResaltado] = useState(0)
@@ -229,6 +253,7 @@ export default function EscaneoTab({ ctx, cn }) {
                   materiales={filteredSuggestions}
                   resaltado={resaltado}
                   setResaltado={setResaltado}
+                  activosPorPersona={activosPorPersona}
                   onPersona={handleSeleccionarPersona}
                   onMaterial={handleSuggestionClick}
                 />
@@ -355,8 +380,17 @@ export default function EscaneoTab({ ctx, cn }) {
                 <div className="min-w-0">
                   <p className="text-[9px] font-bold text-gray-400 uppercase">Estudiante</p>
                   <p className="font-semibold text-sm text-cai-dark truncate">
-                    {estudianteEscaneado?.nombre || 'Esperando TUC...'}
+                    {estudianteEscaneado?.nombre ||
+                      (identidadClara
+                        ? 'Elige a la persona: TUC, RUT o nombre'
+                        : 'Esperando TUC...')}
                   </p>
+                  {identidadClara && estudianteEscaneado && (
+                    <p className="text-[11px] font-mono text-gray-600 truncate flex items-center gap-1">
+                      {estudianteEscaneado.rut}
+                      <MarcaNuevo novedad="identidad-persona" />
+                    </p>
+                  )}
                   {estudianteEscaneado?.carrera && (
                     <p className="text-[10px] text-emerald-600 font-medium truncate">
                       {estudianteEscaneado.carrera}
@@ -465,10 +499,19 @@ export default function EscaneoTab({ ctx, cn }) {
               {articulosEscaneados.map(articulo => (
                 <div
                   key={articulo.articulo_id}
-                  className="flex items-center justify-between gap-3 text-sm"
+                  className={cn(
+                    'flex items-center justify-between gap-3 text-sm rounded-lg transition-colors duration-500',
+                    recienAgregado === articulo.articulo_id &&
+                      '-mx-1.5 px-1.5 bg-emerald-50 ring-1 ring-emerald-300'
+                  )}
                 >
                   <div className="min-w-0">
-                    <p className="font-semibold text-cai-dark truncate">{articulo.nombre}</p>
+                    <p className="font-semibold text-cai-dark truncate flex items-center gap-1.5">
+                      {articulo.nombre}
+                      {recienAgregado === articulo.articulo_id && (
+                        <MarcaNuevo novedad="confirmar-seleccion" />
+                      )}
+                    </p>
                     <p className="text-[10px] font-bold text-gray-400 uppercase">
                       {articulo.cantidad} unidad{articulo.cantidad !== 1 ? 'es' : ''}
                     </p>

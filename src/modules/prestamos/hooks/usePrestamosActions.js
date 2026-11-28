@@ -9,6 +9,7 @@ import { usePrestamosUI } from '../context/PrestamosUIContext'
 import { mensajeDeError } from '../utils/mensajeDeError'
 import useConfirmacion from './useConfirmacion'
 import { useAuth } from '../../auth'
+import { novedadActiva } from '../../../novedades'
 
 // --- HELPERS PUROS (sin estado) ---
 
@@ -281,6 +282,10 @@ export function usePrestamosActions() {
           })
         } else {
           escaneo.setEstudianteEscaneado(result.estudiante)
+          // Ajuste 5: confirmar a quién se está atendiendo
+          if (novedadActiva('confirmar-seleccion')) {
+            toast.success(`Atendiendo a ${result.estudiante.nombre} (${result.estudiante.rut})`)
+          }
         }
         escaneo.setSmartInput('')
       } catch (e) {
@@ -330,6 +335,13 @@ export function usePrestamosActions() {
     }
     escaneo.setArticuloEscaneado(articulo)
     escaneo.setSmartInput('')
+    // Ajuste 5: confirmar lo que se agregó al préstamo
+    if (novedadActiva('confirmar-seleccion')) {
+      const total = cantidadActual + cantidad
+      toast.success(
+        `${articulo.nombre} agregado al préstamo${total > 1 ? ` (${total} en total)` : ''}`
+      )
+    }
   }
 
   /**
@@ -715,8 +727,61 @@ export function usePrestamosActions() {
 
   /** Revierte una devolución desde "Movimientos del turno": el préstamo vuelve a quedar
    * activo a nombre del mismo estudiante y queda registrado quién lo revirtió. */
-  const handleRevertirMovimiento = movimiento =>
-    handleRevertirDevolucion({ ...movimiento, id: movimiento.prestamo_id })
+  const handleRevertirMovimiento = async movimiento => {
+    if (movimiento.tipo !== 'CORRECCION' && movimiento.tipo !== 'ANULACION') {
+      return handleRevertirDevolucion({ ...movimiento, id: movimiento.prestamo_id })
+    }
+    const esCorreccion = movimiento.tipo === 'CORRECCION'
+    const acepta = await confirmar({
+      titulo: esCorreccion ? 'Deshacer corrección' : 'Deshacer anulación',
+      mensaje: esCorreccion
+        ? `El préstamo de ${movimiento.estudiante_nombre} vuelve a quedar con ${movimiento.articulo_anterior_nombre} en vez de ${movimiento.articulo_nombre}.`
+        : `${movimiento.articulo_nombre} vuelve a quedar prestado a ${movimiento.estudiante_nombre}.`,
+      confirmar: esCorreccion ? 'Deshacer corrección' : 'Reactivar préstamo',
+    })
+    if (!acepta) return
+    try {
+      await prestamosApi.revertirMovimiento(movimiento.id)
+      toast.success(esCorreccion ? 'Corrección deshecha' : 'Préstamo reactivado')
+      await loadPrestamosData()
+    } catch (e) {
+      toast.error('No se pudo revertir: ' + mensajeDeError(e))
+    }
+  }
+
+  // --- CORREGIR UN PRÉSTAMO REGISTRADO (ajuste 1) ---
+  // Devuelven true si se guardó (el modal se cierra) o false (queda abierto).
+
+  const [corregirModal, setCorregirModal] = useState(null) // prestamo | null
+
+  const handleCorregirArticulo = async (prestamo, articulo, motivo) => {
+    try {
+      const r = await prestamosApi.corregirArticuloPrestamo(prestamo.id, {
+        articulo_id: articulo.id,
+        motivo,
+      })
+      toast.success(`${r.mensaje}. Si fue un error, puedes deshacerlo en Movimientos del turno.`)
+      setCorregirModal(null)
+      await loadPrestamosData()
+      return true
+    } catch (e) {
+      toast.error('No se pudo corregir: ' + mensajeDeError(e))
+      return false
+    }
+  }
+
+  const handleAnularPrestamo = async (prestamo, motivo) => {
+    try {
+      const r = await prestamosApi.anularPrestamo(prestamo.id, { motivo })
+      toast.success(`${r.mensaje}. Si fue un error, puedes deshacerlo en Movimientos del turno.`)
+      setCorregirModal(null)
+      await loadPrestamosData()
+      return true
+    } catch (e) {
+      toast.error('No se pudo anular: ' + mensajeDeError(e))
+      return false
+    }
+  }
 
   // --- DEVOLVER TODO EL LOTE DE UNA PERSONA ---
 
@@ -1118,6 +1183,10 @@ export function usePrestamosActions() {
     setTransferirModal,
     handleAbrirTransferir,
     handleConfirmarTransferir,
+    corregirModal,
+    setCorregirModal,
+    handleCorregirArticulo,
+    handleAnularPrestamo,
     // Inventario
     handleEliminarArticulo,
     confirmEliminarArticulo,

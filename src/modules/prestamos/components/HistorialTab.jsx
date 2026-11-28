@@ -13,7 +13,12 @@ import {
   Check,
 } from 'lucide-react'
 
-const ESTADO_LABEL = { ACTIVO: 'Activo', VENCIDO: 'Vencido', DEVUELTO: 'Devuelto' }
+const ESTADO_LABEL = {
+  ACTIVO: 'Activo',
+  VENCIDO: 'Vencido',
+  DEVUELTO: 'Devuelto',
+  ANULADO: 'Anulado',
+}
 
 export default function HistorialTab({ ctx, cn, SortIcon }) {
   const {
@@ -183,9 +188,11 @@ export default function HistorialTab({ ctx, cn, SortIcon }) {
                       'inline-flex px-2 py-0.5 text-[10px] font-bold rounded-lg w-fit',
                       p.estado === 'DEVUELTO'
                         ? 'bg-emerald-50 text-emerald-700'
-                        : p.estado === 'VENCIDO'
-                          ? 'bg-orange-50 text-orange-700'
-                          : 'bg-blue-50 text-blue-700'
+                        : p.estado === 'ANULADO'
+                          ? 'bg-gray-100 text-gray-600 line-through'
+                          : p.estado === 'VENCIDO'
+                            ? 'bg-orange-50 text-orange-700'
+                            : 'bg-blue-50 text-blue-700'
                     )}
                   >
                     {ESTADO_LABEL[p.estado] ?? p.estado}

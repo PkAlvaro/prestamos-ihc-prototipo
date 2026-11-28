@@ -1,0 +1,60 @@
+import React from 'react'
+import { describe, it, expect, beforeEach } from 'vitest'
+import { render, screen, fireEvent, act } from '@testing-library/react'
+import { NovedadesProvider, MarcaNuevo, SoloConMejora, ControlesNovedades } from '..'
+import { actualizarEstado, novedadActiva } from '../estado'
+import { NOVEDADES_PRESTAMOS } from '../../modules/prestamos/novedades'
+import { haceCuanto } from '../../modules/prestamos/utils/fechas'
+
+const conVersiones = ui =>
+  render(<NovedadesProvider catalogo={NOVEDADES_PRESTAMOS}>{ui}</NovedadesProvider>)
+
+beforeEach(() => act(() => actualizarEstado({ modo: 'ajustada', marcas: true })))
+
+describe('versiones Testeada / Ajustada', () => {
+  it('el catálogo tiene ids únicos con número y título', () => {
+    const ids = NOVEDADES_PRESTAMOS.map(n => n.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const n of NOVEDADES_PRESTAMOS) {
+      expect(n).toMatchObject({ numero: expect.any(Number), titulo: expect.any(String) })
+    }
+  })
+
+  it('la marca dice qué ajuste es y desaparece al apagar las marcas', () => {
+    conVersiones(<MarcaNuevo novedad="corregir-prestamo" />)
+    expect(screen.getByText('Ajuste 1')).toHaveProperty(
+      'title',
+      'Ajuste 1: Corregir un préstamo registrado'
+    )
+    act(() => actualizarEstado({ marcas: false }))
+    expect(screen.queryByText('Ajuste 1')).toBeNull()
+  })
+
+  it('en la versión testeada se ve lo de antes, sin marcas, y el interruptor cambia de versión', () => {
+    conVersiones(
+      <>
+        <ControlesNovedades />
+        <SoloConMejora novedad="corregir-prestamo" original={<span>antes</span>}>
+          <span>después</span>
+        </SoloConMejora>
+        <MarcaNuevo novedad="corregir-prestamo" />
+      </>
+    )
+    expect(screen.getByText('después')).toBeTruthy()
+    fireEvent.click(screen.getByRole('radio', { name: 'Testeada' }))
+    expect(screen.getByText('antes')).toBeTruthy()
+    expect(screen.queryByText('Ajuste 1')).toBeNull()
+    expect(novedadActiva('corregir-prestamo')).toBe(false)
+    expect(document.documentElement.dataset.version).toBe('testeada')
+    fireEvent.click(screen.getByRole('radio', { name: 'Ajustada' }))
+    expect(screen.getByText('después')).toBeTruthy()
+    expect(document.documentElement.dataset.version).toBe('ajustada')
+  })
+
+  it('ajuste 8: "hace…" cuenta minutos solo en la versión ajustada', () => {
+    const hace20 = new Date(Date.now() - 20 * 60000).toISOString()
+    expect(haceCuanto(hace20)).toBe('hace 20 min')
+    act(() => actualizarEstado({ modo: 'testeada' }))
+    expect(haceCuanto(hace20)).toBe('hace un momento')
+  })
+})

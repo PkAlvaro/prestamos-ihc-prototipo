@@ -5,6 +5,8 @@ import { ThemeProvider } from './core/theme'
 import { ROUTE_PATHS, buildPrestamosPath } from './core/routing'
 import { DemoAuthProvider } from './modules/auth'
 import { PrestamosProvider, PrestamosPage, PrestamosAutorregistroPage } from './modules/prestamos'
+import { NOVEDADES_PRESTAMOS } from './modules/prestamos/novedades'
+import { NovedadesProvider } from './novedades'
 
 function AvisoPrototipo() {
   return (
@@ -78,14 +80,16 @@ export default function App() {
   return (
     <ThemeProvider>
       <DemoAuthProvider>
-        <Routes>
-          <Route path="/" element={<Inicio />} />
-          <Route path="/prestamos/autorregistro" element={<PrestamosAutorregistroPage />} />
-          <Route path="/prestamos" element={<Navigate to={buildPrestamosPath()} replace />} />
-          <Route path="/prestamos/:tab" element={<PrestamosRoute />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-        <AvisoPrototipo />
+        <NovedadesProvider catalogo={NOVEDADES_PRESTAMOS}>
+          <Routes>
+            <Route path="/" element={<Inicio />} />
+            <Route path="/prestamos/autorregistro" element={<PrestamosAutorregistroPage />} />
+            <Route path="/prestamos" element={<Navigate to={buildPrestamosPath()} replace />} />
+            <Route path="/prestamos/:tab" element={<PrestamosRoute />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          <AvisoPrototipo />
+        </NovedadesProvider>
       </DemoAuthProvider>
     </ThemeProvider>
   )

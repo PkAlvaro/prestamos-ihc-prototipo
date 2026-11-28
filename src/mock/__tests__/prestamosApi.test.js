@@ -216,4 +216,65 @@ describe('API simulada de préstamos', () => {
       est.id
     )
   })
+
+  it('corregir el artículo de un préstamo no registra una devolución y se puede deshacer', async () => {
+    const est = conConsentimiento()
+    const [malo, bueno] = db.articulos.filter(
+      a => a.stock_disponible > 0 && a.categoria === 'Cargadores'
+    )
+    const libresMalo = malo.stock_disponible
+    const libresBueno = bueno.stock_disponible
+    const { prestamos } = await prestamosApi.registrarPrestamoLote({
+      estudiante_rut: est.rut,
+      articulos: [{ articulo_id: malo.id, cantidad: 1 }],
+    })
+    const id = prestamos[0].id
+    await prestamosApi.corregirArticuloPrestamo(id, { articulo_id: bueno.id, motivo: 'era otro' })
+    const p = db.prestamos.find(x => x.id === id)
+    expect(p.articulo_id).toBe(bueno.id)
+    expect(p.estado).not.toBe('DEVUELTO')
+    expect(db.articulos.find(a => a.id === malo.id).stock_disponible).toBe(libresMalo)
+    expect(db.articulos.find(a => a.id === bueno.id).stock_disponible).toBe(libresBueno - 1)
+
+    const movs = await prestamosApi.listarMovimientosTurno()
+    const correccion = movs.find(m => m.prestamo_id === id && m.tipo === 'CORRECCION')
+    expect(correccion).toMatchObject({ articulo_anterior_nombre: malo.nombre, motivo: 'era otro' })
+    expect(movs.some(m => m.prestamo_id === id && m.tipo === 'DEVOLUCION')).toBe(false)
+
+    await prestamosApi.revertirMovimiento(correccion.id)
+    expect(db.prestamos.find(x => x.id === id).articulo_id).toBe(malo.id)
+    await expect(prestamosApi.revertirMovimiento(correccion.id)).rejects.toMatchObject({
+      response: { status: 400 },
+    })
+    await prestamosApi.devolverPrestamo(id)
+  })
+
+  it('anular un préstamo libera el stock, lo saca de activos y se puede reactivar', async () => {
+    const est = conConsentimiento()
+    const art = db.articulos.find(a => a.stock_disponible > 0 && a.categoria === 'Cargadores')
+    const libres = art.stock_disponible
+    const { prestamos } = await prestamosApi.registrarPrestamoLote({
+      estudiante_rut: est.rut,
+      articulos: [{ articulo_id: art.id, cantidad: 1 }],
+    })
+    const id = prestamos[0].id
+    await expect(prestamosApi.anularPrestamo(id, { motivo: ' ' })).rejects.toMatchObject({
+      response: { status: 400 },
+    })
+    await prestamosApi.anularPrestamo(id, { motivo: 'se registró dos veces' })
+    expect(db.prestamos.find(x => x.id === id).estado).toBe('ANULADO')
+    expect(db.articulos.find(a => a.id === art.id).stock_disponible).toBe(libres)
+    expect((await prestamosApi.listarPrestamosActivos()).some(p => p.id === id)).toBe(false)
+    await expect(prestamosApi.devolverPrestamo(id)).rejects.toMatchObject({
+      response: { status: 400 },
+    })
+
+    const anulacion = (await prestamosApi.listarMovimientosTurno()).find(
+      m => m.prestamo_id === id && m.tipo === 'ANULACION'
+    )
+    await prestamosApi.revertirMovimiento(anulacion.id)
+    expect(db.prestamos.find(x => x.id === id).estado).toBe('ACTIVO')
+    expect(db.articulos.find(a => a.id === art.id).stock_disponible).toBe(libres - 1)
+    await prestamosApi.devolverPrestamo(id)
+  })
 })

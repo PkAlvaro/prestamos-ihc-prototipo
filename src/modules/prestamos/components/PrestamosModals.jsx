@@ -16,6 +16,7 @@ import TransferirPrestamoModal from './TransferirPrestamoModal'
 import DevolverLoteModal from './DevolverLoteModal'
 import ConfirmDialog from './ConfirmDialog'
 import ConfirmarDevolucionModal from './ConfirmarDevolucionModal'
+import CorregirPrestamoModal from './CorregirPrestamoModal'
 import { PonerEnEsperaBoton } from './AtencionesEnEspera'
 import {
   NuevoArticuloForm,
@@ -131,6 +132,15 @@ export default function PrestamosModals({ ctx }) {
           modal={ctx.transferirModal}
           onConfirm={ctx.handleConfirmarTransferir}
           onClose={() => ctx.setTransferirModal(null)}
+        />
+      )}
+      {ctx.corregirModal && (
+        <CorregirPrestamoModal
+          prestamo={ctx.corregirModal}
+          articulos={ctx.prestamosArticulos ?? []}
+          onCorregir={ctx.handleCorregirArticulo}
+          onAnular={ctx.handleAnularPrestamo}
+          onClose={() => ctx.setCorregirModal(null)}
         />
       )}
       {ctx.editingCombo && (

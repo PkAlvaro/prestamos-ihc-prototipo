@@ -84,6 +84,29 @@ se estaba filtrando). Si la conexión falla, se avisa y se ofrece **Reintentar**
 
 Código: `components/MensajeListaVacia.jsx`.
 
+## Ajustes tras el testeo (Grupo 6, noviembre 2026)
+
+El Grupo 6 probó el prototipo con 4 participantes (SUS promedio 53,1). En el encabezado del panel,
+**Testeada / Ajustada** alterna entre la versión que se probó y la que incorpora estos ajustes, y
+el botón ✦ muestra u oculta las marcas **Ajuste N** sobre lo que cambió. La numeración es la del
+análisis de hallazgos.
+
+| Ajuste | Hallazgo | Qué cambia |
+|---|---|---|
+| 1 | No se podía corregir un préstamo (4 de 4 devolvieron y volvieron a prestar) | **Corregir** en cada préstamo: *se llevó otro artículo* (cambia por el correcto) o *no se llevó nada* (anula, con motivo). No inventa una devolución; queda en Movimientos del turno y se puede deshacer. |
+| 2 | El lápiz parecía "editar" pero era para notas | Ícono de nota y texto "Agregar nota" siempre visible. |
+| 3 | Dos «Catalina Pizarro» y se elegía adivinando | Cada persona muestra carrera y préstamos activos, y un aviso si hay otra con nombre parecido; la tarjeta de la persona elegida muestra su RUT. |
+| 5 | Cambios bruscos al elegir («¿ya seleccioné el material?») | Aviso "Atendiendo a…" y "… agregado al préstamo", y el artículo recién agregado se resalta un momento. |
+| 6 | Botón de confirmar y textos con poco contraste | Botones verdes y grises del texto con contraste AA (solo modo claro). |
+| 7 | «Calculadora científica #1 / #2» separadas | Una sola «Calculadora científica». Es un cambio de datos: aplica a ambas versiones. |
+| 8 | "Hace un momento" en préstamos de horas distintas | La última hora se cuenta en minutos ("hace 20 min"). |
+| 9 | «¿Para qué sirve traspasar?» | "Transferir" pasa a **Pasar a otra persona**, con explicación. |
+
+Código: catálogo en `src/modules/prestamos/novedades.js`; capa de versiones en `src/novedades/`
+(`useNovedad`, `SoloConMejora`, `novedadActiva`, `MarcaNuevo`); corrección en
+`components/CorregirPrestamoModal.jsx` y API `corregirArticuloPrestamo`, `anularPrestamo` y
+`revertirMovimiento`.
+
 ## Qué está simulado
 
 | En el sistema real | En el prototipo |

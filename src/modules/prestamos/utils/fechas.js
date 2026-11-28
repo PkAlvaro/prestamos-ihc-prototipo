@@ -1,3 +1,5 @@
+import { novedadActiva } from '../../../novedades/estado'
+
 const DOS = n => String(n).padStart(2, '0')
 
 /** "01/06/2026 09:30" — fecha y hora exactas de un préstamo. */
@@ -7,11 +9,22 @@ export function formatFechaHora(iso) {
   return `${DOS(d.getDate())}/${DOS(d.getMonth() + 1)}/${d.getFullYear()} ${DOS(d.getHours())}:${DOS(d.getMinutes())}`
 }
 
-/** "hace 3 días", "hace 5 h", "hace un momento": cuánto lleva prestado. */
-export function haceCuanto(iso, ahora = Date.now()) {
+/**
+ * "hace 3 días", "hace 5 h", "hace 20 min": cuánto lleva prestado. Con
+ * `porMinuto` (ajuste 8) la última hora se cuenta en minutos; sin él, todo lo
+ * de la última hora es "hace un momento", como en la versión testeada.
+ */
+export function haceCuanto(
+  iso,
+  ahora = Date.now(),
+  { porMinuto = novedadActiva('hora-prestamo') } = {}
+) {
   if (!iso) return ''
   const minutos = Math.max(0, Math.floor((ahora - new Date(iso).getTime()) / 60000))
-  if (minutos < 60) return 'hace un momento'
+  if (minutos < 60) {
+    if (!porMinuto || minutos < 1) return 'hace un momento'
+    return `hace ${minutos} min`
+  }
   const horas = Math.floor(minutos / 60)
   if (horas < 24) return `hace ${horas} h`
   const dias = Math.floor(horas / 24)

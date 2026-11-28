@@ -6,7 +6,8 @@ import { crearSeed, isoLocal } from './seed'
  * Nada sale del navegador.
  */
 
-const STORAGE_KEY = 'prestamos-demo-db-v3'
+// v4: una sola «Calculadora científica» (antes #1 y #2), tras el testeo
+const STORAGE_KEY = 'prestamos-demo-db-v4'
 
 function cargar() {
   try {
@@ -109,14 +110,17 @@ export function estadoPrestamo(p) {
   return horasHabiles(p.fecha_prestamo) > HORAS_GRACIA ? 'VENCIDO' : 'ACTIVO'
 }
 
+/** Devuelto o anulado (registrado por error): ya no ocupa stock ni genera multa. */
+export const estaCerrado = p => p.estado === 'DEVUELTO' || p.estado === 'ANULADO'
+
 /** Recalcula estados y multas acumuladas, como hace el backend al leer. */
 export function refrescarEstados() {
   for (const p of db.prestamos) {
-    if (!p.fecha_devolucion) p.estado = estadoPrestamo(p)
+    if (!p.fecha_devolucion && p.estado !== 'ANULADO') p.estado = estadoPrestamo(p)
   }
   for (const e of db.estudiantes) {
     e.multa_acumulada = db.prestamos
-      .filter(p => p.estudiante_id === e.id && p.estado !== 'DEVUELTO')
+      .filter(p => p.estudiante_id === e.id && !estaCerrado(p))
       .reduce((total, p) => total + calcularMulta(p.fecha_prestamo), 0)
   }
 }

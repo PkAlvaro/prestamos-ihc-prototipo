@@ -5,6 +5,20 @@ import { formatFechaHora } from '../utils/fechas'
 const hora = iso => (iso ? iso.slice(11, 16) : '')
 const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
 
+const TITULO_REVERTIR = {
+  DEVOLUCION: 'Volver a dejar activo el préstamo, a nombre del mismo estudiante',
+  CORRECCION: 'Volver a anotar el artículo que tenía antes de la corrección',
+  ANULACION: 'Volver a dejar activo el préstamo anulado',
+}
+
+function descripcion(m) {
+  const cuando = `${hora(m.fecha)} por ${m.registrado_por}`
+  if (m.tipo === 'REVERSION') return 'Devuelto en otro turno'
+  if (m.tipo === 'CORRECCION') return `Corregido ${cuando} · antes: ${m.articulo_anterior_nombre}`
+  if (m.tipo === 'ANULACION') return `Anulado ${cuando}`
+  return `Devuelto ${cuando}`
+}
+
 function Movimiento({ m, onRevertir }) {
   const revertido = !!m.revertido_por
   return (
@@ -21,18 +35,17 @@ function Movimiento({ m, onRevertir }) {
             {m.estudiante_nombre}
           </p>
           <p className="text-[10px] text-gray-400 mt-0.5">
-            {m.tipo === 'REVERSION'
-              ? 'Devuelto en otro turno'
-              : `Devuelto ${hora(m.fecha)} por ${m.registrado_por}`}
+            {descripcion(m)}
             {m.multa > 0 && ` · multa ${formatPesos(m.multa)}`}
           </p>
+          {m.motivo && <p className="text-[10px] text-gray-500 italic truncate">«{m.motivo}»</p>}
           <p className="text-[10px] text-gray-400">Prestado {formatFechaHora(m.fecha_prestamo)}</p>
         </div>
         {!revertido && (
           <button
             onClick={() => onRevertir(m)}
             className="shrink-0 px-2.5 py-1.5 rounded-lg border border-cai-border bg-white hover:bg-amber-50 hover:border-amber-300 text-xs font-bold text-gray-600 hover:text-amber-800 flex items-center gap-1 transition-colors duration-[120ms] cursor-pointer"
-            title="Volver a dejar activo el préstamo, a nombre del mismo estudiante"
+            title={TITULO_REVERTIR[m.tipo] ?? TITULO_REVERTIR.DEVOLUCION}
           >
             <Undo2 className="w-3 h-3" /> Revertir
           </button>
@@ -49,9 +62,8 @@ function Movimiento({ m, onRevertir }) {
 }
 
 /**
- * Lista de devoluciones registradas hoy. Cada una se puede revertir: el préstamo
- * vuelve a quedar activo a nombre del mismo estudiante y la reversión queda
- * registrada con quién la hizo y a qué hora.
+ * Devoluciones, correcciones y anulaciones registradas hoy. Cada una se puede
+ * revertir, y la reversión queda registrada con quién la hizo y a qué hora.
  */
 export default function MovimientosTurno({ movimientos = [], onRevertir }) {
   // Junto a la lista en pantallas anchas va abierto; en las demás va sobre la lista,
@@ -59,7 +71,7 @@ export default function MovimientosTurno({ movimientos = [], onRevertir }) {
   const [abierto, setAbierto] = useState(
     () => typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1536px)').matches
   )
-  const devoluciones = movimientos.filter(m => m.tipo === 'DEVOLUCION' && !m.revertido_por).length
+  const vigentes = movimientos.filter(m => !m.revertido_por && m.tipo !== 'REVERSION').length
 
   return (
     <aside
@@ -78,9 +90,9 @@ export default function MovimientosTurno({ movimientos = [], onRevertir }) {
           </span>
           <span
             className="min-w-5 h-5 px-1.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold flex items-center justify-center"
-            title={`${devoluciones} devoluci${devoluciones === 1 ? 'ón' : 'ones'} hoy`}
+            title={`${vigentes} movimiento${vigentes === 1 ? '' : 's'} hoy`}
           >
-            {devoluciones}
+            {vigentes}
           </span>
         </span>
         <ChevronDown

@@ -9,7 +9,9 @@ describe('fechas', () => {
 
   it('expresa cuánto lleva prestado', () => {
     const ahora = new Date('2026-06-04T09:00:00').getTime()
-    expect(haceCuanto('2026-06-04T08:30:00', ahora)).toBe('hace un momento')
+    expect(haceCuanto('2026-06-04T08:30:00', ahora, { porMinuto: false })).toBe('hace un momento')
+    expect(haceCuanto('2026-06-04T08:30:00', ahora, { porMinuto: true })).toBe('hace 30 min')
+    expect(haceCuanto('2026-06-04T08:59:40', ahora, { porMinuto: true })).toBe('hace un momento')
     expect(haceCuanto('2026-06-04T04:00:00', ahora)).toBe('hace 5 h')
     expect(haceCuanto('2026-06-03T08:00:00', ahora)).toBe('hace 1 día')
     expect(haceCuanto('2026-06-01T09:00:00', ahora)).toBe('hace 3 días')

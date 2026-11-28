@@ -10,6 +10,7 @@ import {
   calcularMulta,
   estadoPrestamo,
   refrescarEstados,
+  estaCerrado,
   grupoCarrera,
   carreraExenta,
   GRUPOS_ORDENADOS,
@@ -101,7 +102,7 @@ const prestamoResponse = p => {
 }
 
 function stockEnUso(articuloId) {
-  return db.prestamos.filter(p => p.articulo_id === articuloId && p.estado !== 'DEVUELTO').length
+  return db.prestamos.filter(p => p.articulo_id === articuloId && !estaCerrado(p)).length
 }
 
 function recalcularStock(articulo) {
@@ -293,7 +294,7 @@ export const prestamosApi = {
       const est = estudiantePorId(Number(id))
       if (!est) throw [404, 'Estudiante no encontrado']
       const suyos = db.prestamos.filter(p => p.estudiante_id === est.id)
-      if (suyos.some(p => p.estado !== 'DEVUELTO')) {
+      if (suyos.some(p => !estaCerrado(p))) {
         throw [400, 'El estudiante tiene préstamos sin devolver']
       }
       if (suyos.length && !forzoso) {
@@ -467,8 +468,7 @@ export const prestamosApi = {
       const art = articuloPorId(id)
       if (!art) throw [404, 'Articulo no encontrado']
       const suyos = db.prestamos.filter(p => p.articulo_id === art.id)
-      if (suyos.some(p => p.estado !== 'DEVUELTO'))
-        throw [400, 'El artículo tiene unidades prestadas']
+      if (suyos.some(p => !estaCerrado(p))) throw [400, 'El artículo tiene unidades prestadas']
       if (suyos.length && !forzoso) throw [409, 'El artículo tiene historial de préstamos']
       const ids = new Set(suyos.map(p => p.id))
       db.prestamos = db.prestamos.filter(p => !ids.has(p.id))
@@ -608,7 +608,7 @@ export const prestamosApi = {
       let actualizados = 0
       for (const id of prestamo_ids) {
         const p = prestamoPorId(id)
-        if (p && p.estado !== 'DEVUELTO') {
+        if (p && !estaCerrado(p)) {
           p.estudiante_id = est.id
           actualizados++
         }
@@ -716,6 +716,7 @@ export const prestamosApi = {
       const p = prestamoPorId(prestamoId)
       if (!p) throw [404, 'Prestamo no encontrado']
       if (p.estado === 'DEVUELTO') throw [400, 'Este prestamo ya fue devuelto']
+      if (p.estado === 'ANULADO') throw [400, 'Este prestamo fue anulado']
       const multa = calcularMulta(p.fecha_prestamo)
       if (multa > 0 && cobro.tipo_pago === 'CONDONADO' && !(cobro.comentario || '').trim()) {
         throw [400, 'La justificacion es obligatoria al condonar la multa']
@@ -750,8 +751,7 @@ export const prestamosApi = {
     mutar(() => {
       const prestamos = [...new Set(prestamo_ids)].map(prestamoPorId)
       if (prestamos.some(p => !p)) throw [404, 'Prestamo no encontrado']
-      if (prestamos.some(p => p.estado === 'DEVUELTO'))
-        throw [400, 'Alguno de los préstamos ya fue devuelto']
+      if (prestamos.some(estaCerrado)) throw [400, 'Alguno de los préstamos ya fue devuelto']
       const asignadas = Object.fromEntries(
         asignarMultasLote(prestamos).map(i => [i.prestamo_id, i.multa_cobrable])
       )
@@ -797,7 +797,7 @@ export const prestamosApi = {
     mutar(() => {
       const p = prestamoPorId(prestamoId)
       if (!p) throw [404, 'Prestamo no encontrado']
-      if (p.estado !== 'DEVUELTO') throw [400, 'Este prestamo no esta devuelto']
+      if (!estaCerrado(p)) throw [400, 'Este prestamo no esta devuelto']
       const pago = db.pagosMulta.find(x => x.prestamo_id === p.id)
       const reintegro = pago && pago.tipo_pago !== 'SIN_MULTA' ? pago.monto_cobrado : 0
       if (reintegro > 0 && !confirmarReintegro) {
@@ -841,8 +841,117 @@ export const prestamosApi = {
     }),
 
   /**
-   * Devoluciones (y reversiones) registradas hoy, la más reciente primero. Es la
-   * lista "Movimientos del turno": permite deshacer una devolución hecha por error.
+   * Ajuste 1: corrige el artículo de un préstamo abierto (se anotó el que no era).
+   * No pasa por una devolución: el préstamo conserva su fecha y queda una
+   * corrección en Movimientos del turno, que se puede revertir.
+   */
+  corregirArticuloPrestamo: async (prestamoId, { articulo_id, motivo = '' }) =>
+    mutar(() => {
+      const p = prestamoPorId(prestamoId)
+      if (!p) throw [404, 'Prestamo no encontrado']
+      if (estaCerrado(p)) throw [400, 'Solo se puede corregir un préstamo abierto']
+      const anterior = articuloPorId(p.articulo_id)
+      const nuevo = articuloPorId(articulo_id)
+      if (!nuevo) throw [404, 'Articulo no encontrado']
+      if (nuevo.id === p.articulo_id) throw [400, 'Es el mismo artículo que ya está anotado']
+      if (stockEnUso(nuevo.id) >= nuevo.stock_total) {
+        throw [400, `"${nuevo.nombre}" no tiene unidades libres para anotarla en este préstamo.`]
+      }
+      p.articulo_id = nuevo.id
+      const nota = `Corregido por ${RESPONSABLE.nombre}: era ${anterior?.nombre ?? 'otro artículo'}${motivo.trim() ? ` (${motivo.trim()})` : ''}`
+      p.comentario = p.comentario ? `${p.comentario}\n${nota}` : nota
+      db.movimientos.push({
+        id: siguienteId(db.movimientos),
+        tipo: 'CORRECCION',
+        prestamo_id: p.id,
+        articulo_anterior_id: anterior?.id ?? null,
+        articulo_anterior_nombre: anterior?.nombre ?? null,
+        motivo: motivo.trim() || null,
+        fecha: ahoraIso(),
+        registrado_por: RESPONSABLE.nombre,
+        multa: 0,
+        revertido_por: null,
+        revertido_en: null,
+      })
+      if (anterior) recalcularStock(anterior)
+      recalcularStock(nuevo)
+      return {
+        prestamo_id: p.id,
+        mensaje: `Préstamo corregido: ${anterior?.nombre ?? 'artículo'} → ${nuevo.nombre}`,
+      }
+    }),
+
+  /**
+   * Ajuste 1: anula un préstamo registrado por error (no se llevó nada). No es
+   * una devolución: no cobra multa ni aparece como devuelto, y se puede revertir.
+   */
+  anularPrestamo: async (prestamoId, { motivo }) =>
+    mutar(() => {
+      const p = prestamoPorId(prestamoId)
+      if (!p) throw [404, 'Prestamo no encontrado']
+      if (estaCerrado(p)) throw [400, 'Solo se puede anular un préstamo abierto']
+      if (!(motivo || '').trim()) throw [400, 'Indica por qué se anula el préstamo']
+      p.estado = 'ANULADO'
+      p.anulado_en = ahoraIso()
+      const nota = `Anulado por ${RESPONSABLE.nombre}: ${motivo.trim()}`
+      p.comentario = p.comentario ? `${p.comentario}\n${nota}` : nota
+      db.movimientos.push({
+        id: siguienteId(db.movimientos),
+        tipo: 'ANULACION',
+        prestamo_id: p.id,
+        motivo: motivo.trim(),
+        fecha: p.anulado_en,
+        registrado_por: RESPONSABLE.nombre,
+        multa: 0,
+        revertido_por: null,
+        revertido_en: null,
+      })
+      const art = articuloPorId(p.articulo_id)
+      if (art) recalcularStock(art)
+      return { prestamo_id: p.id, mensaje: `Préstamo anulado: ${art?.nombre ?? 'artículo'}` }
+    }),
+
+  /** Deshace una corrección o una anulación de Movimientos del turno. */
+  revertirMovimiento: async movimientoId =>
+    mutar(() => {
+      const m = db.movimientos.find(x => x.id === Number(movimientoId))
+      if (!m) throw [404, 'Movimiento no encontrado']
+      if (m.revertido_por) throw [400, 'Este movimiento ya fue revertido']
+      const p = prestamoPorId(m.prestamo_id)
+      if (!p) throw [404, 'Prestamo no encontrado']
+      const actual = articuloPorId(p.articulo_id)
+      if (m.tipo === 'CORRECCION') {
+        if (estaCerrado(p))
+          throw [400, 'El préstamo ya se cerró; no se puede deshacer la corrección']
+        const anterior = articuloPorId(m.articulo_anterior_id)
+        if (!anterior) throw [404, 'El artículo original ya no existe']
+        if (stockEnUso(anterior.id) >= anterior.stock_total) {
+          throw [400, `"${anterior.nombre}" ya no tiene unidades libres.`]
+        }
+        p.articulo_id = anterior.id
+        recalcularStock(anterior)
+      } else if (m.tipo === 'ANULACION') {
+        if (p.estado !== 'ANULADO') throw [400, 'Este préstamo no está anulado']
+        if (actual && stockEnUso(actual.id) >= actual.stock_total) {
+          throw [400, `"${actual.nombre}" ya no tiene unidades libres para reactivarlo.`]
+        }
+        p.anulado_en = null
+        p.estado = estadoPrestamo(p)
+      } else {
+        throw [400, 'Las devoluciones se revierten con revertirDevolucion']
+      }
+      m.revertido_por = RESPONSABLE.nombre
+      m.revertido_en = ahoraIso()
+      const nota = `${m.tipo === 'CORRECCION' ? 'Corrección' : 'Anulación'} revertida por ${RESPONSABLE.nombre}`
+      p.comentario = p.comentario ? `${p.comentario}\n${nota}` : nota
+      if (actual) recalcularStock(actual)
+      return { prestamo_id: p.id, estado: p.estado }
+    }),
+
+  /**
+   * Devoluciones, correcciones y anulaciones (y sus reversiones) registradas hoy,
+   * la más reciente primero. Es la lista "Movimientos del turno": permite deshacer
+   * lo que se hizo por error.
    */
   listarMovimientosTurno: async () =>
     leer(() =>
@@ -918,7 +1027,7 @@ export const prestamosApi = {
           p => p.multa_calculada
         ) +
         suma(
-          db.prestamos.filter(p => p.estado !== 'DEVUELTO'),
+          db.prestamos.filter(p => !estaCerrado(p)),
           p => calcularMulta(p.fecha_prestamo)
         )
       const arriendos_recaudado = suma(db.cobrosArriendo, c => c.monto_cobrado)
@@ -948,7 +1057,7 @@ export const prestamosApi = {
   listarPrestamosActivos: async () =>
     leer(() =>
       db.prestamos
-        .filter(p => p.estado !== 'DEVUELTO')
+        .filter(p => !estaCerrado(p))
         .sort((a, b) => b.fecha_prestamo.localeCompare(a.fecha_prestamo))
         .map(prestamoConDetalles)
     ),
@@ -1045,7 +1154,7 @@ export const prestamosApi = {
       const est = estudiantePorRut(rut)
       const items = est
         ? db.prestamos
-            .filter(p => p.estudiante_id === est.id && p.estado !== 'DEVUELTO')
+            .filter(p => p.estudiante_id === est.id && !estaCerrado(p))
             .map(p => ({
               prestamo_id: p.id,
               articulo_nombre: articuloPorId(p.articulo_id)?.nombre,
@@ -1071,7 +1180,7 @@ export const prestamosApi = {
         const conMulta = ps.filter(p => multaDe(p) > 0)
         const vencidos = ps.filter(p => p.estado === 'VENCIDO')
         const activas = suma(
-          ps.filter(p => p.estado !== 'DEVUELTO'),
+          ps.filter(p => !estaCerrado(p)),
           multaDe
         )
         const historicas = suma(

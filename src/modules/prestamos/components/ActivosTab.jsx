@@ -2,6 +2,7 @@ import React from 'react'
 import MensajeListaVacia from './MensajeListaVacia'
 import MovimientosTurno from './MovimientosTurno'
 import { formatFechaHora, haceCuanto } from '../utils/fechas'
+import { MarcaNuevo, useNovedad } from '../../../novedades'
 import {
   Package,
   RefreshCw,
@@ -11,6 +12,8 @@ import {
   ArrowLeftRight,
   Search,
   Pencil,
+  StickyNote,
+  Wrench,
   Check,
   Wallet,
 } from 'lucide-react'
@@ -21,6 +24,9 @@ const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
 // filas queden alineadas, haya o no botones distintos en cada una.
 const COLUMNAS =
   'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_13rem]'
+// Con "Corregir" (ajuste 1) caben tres botones
+const COLUMNAS_AJUSTADA =
+  'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_22rem]'
 
 /** Agrupa los préstamos por persona conservando el orden en que aparecen. */
 function agruparPorPersona(prestamos) {
@@ -42,12 +48,17 @@ function PrestamoFila({ p, tab, cn, ctx }) {
     setEditingComentarioValue,
     getComentario,
     handleGuardarComentario,
+    setCorregirModal,
   } = ctx
   const vencidos = tab === 'vencidos'
+  const { activa: conCorregir } = useNovedad('corregir-prestamo')
+  const { activa: notaClara } = useNovedad('nota-prestamo')
+  const { activa: pasarClaro } = useNovedad('pasar-prestamo')
+  const nota = getComentario(p)
 
   return (
     <div
-      className={`${COLUMNAS} gap-4 px-5 py-3 items-center hover:bg-gray-50/60 transition-colors duration-[120ms]`}
+      className={`${conCorregir ? COLUMNAS_AJUSTADA : COLUMNAS} gap-4 px-5 py-3 items-center hover:bg-gray-50/60 transition-colors duration-[120ms]`}
     >
       {/* Artículo */}
       <div className="flex items-center gap-3 mb-2 lg:mb-0 min-w-0">
@@ -127,33 +138,68 @@ function PrestamoFila({ p, tab, cn, ctx }) {
             </>
           ) : (
             <button
-              className="flex items-center gap-1 text-[10px] text-gray-400 hover:text-cai-primary transition-colors cursor-pointer"
+              className={cn(
+                'flex items-center gap-1 transition-colors cursor-pointer',
+                notaClara
+                  ? 'text-[11px] font-semibold text-gray-600 hover:text-cai-dark'
+                  : 'text-[10px] text-gray-400 hover:text-cai-primary'
+              )}
+              aria-label={notaClara ? (nota ? 'Editar nota' : 'Agregar nota') : undefined}
+              title={notaClara ? 'Nota interna del préstamo (no cambia el préstamo)' : undefined}
               onClick={() => {
                 setEditingComentarioId(p.id)
-                setEditingComentarioValue(getComentario(p))
+                setEditingComentarioValue(nota)
               }}
             >
-              <Pencil className="w-3 h-3 shrink-0" />
-              {getComentario(p) ? (
-                <span className="max-w-[80px] truncate">{getComentario(p)}</span>
+              {notaClara ? (
+                <StickyNote className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <Pencil className="w-3 h-3 shrink-0" />
+              )}
+              {nota ? (
+                <span className="max-w-[80px] truncate">{nota}</span>
+              ) : notaClara ? (
+                <span>Agregar nota</span>
               ) : (
                 <span className="opacity-0 group-hover/nota:opacity-100 transition-opacity">
                   Nota
                 </span>
               )}
+              {notaClara && <MarcaNuevo novedad="nota-prestamo" />}
             </button>
           )}
         </div>
       </div>
       {/* Acciones */}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        {conCorregir && (
+          <button
+            onClick={() => setCorregirModal(p)}
+            className="relative px-3 py-1.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer"
+            title="Se anotó otro artículo o no se llevó nada"
+          >
+            <MarcaNuevo novedad="corregir-prestamo" flotante />
+            <Wrench className="w-3 h-3" /> Corregir
+          </button>
+        )}
         {!vencidos && (
           <button
             onClick={() => handleAbrirTransferir(p)}
-            className="px-3 py-1.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer"
-            title="Transferir a otro estudiante (canje de TUC)"
+            className={cn(
+              'relative px-3 py-1.5 bg-white border text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer',
+              pasarClaro
+                ? 'border-gray-300 hover:bg-gray-50 text-gray-700'
+                : 'border-gray-200 hover:bg-gray-50 text-gray-600'
+            )}
+            title={
+              pasarClaro
+                ? 'Otra persona se queda con el préstamo y deja su TUC en lugar de la anterior'
+                : 'Transferir a otro estudiante (canje de TUC)'
+            }
           >
-            <ArrowLeftRight className="w-3 h-3" /> Transferir
+            {pasarClaro && <MarcaNuevo novedad="pasar-prestamo" flotante />}
+            <ArrowLeftRight className="w-3 h-3" />{' '}
+            {pasarClaro ? 'Pasar a otra persona' : 'Transferir'}
           </button>
         )}
         <button
@@ -242,6 +288,7 @@ export default function ActivosTab({ ctx, cn, SortIcon }) {
     movimientosTurno,
     handleRevertirMovimiento,
   } = ctx
+  const { activa: conCorregir } = useNovedad('corregir-prestamo')
   const encabezado = (col, texto) => (
     <button
       onClick={() => handlePrestamosSort(col)}
@@ -304,7 +351,7 @@ export default function ActivosTab({ ctx, cn, SortIcon }) {
             <div className="space-y-4">
               {/* Encabezado de columnas - solo desktop. Mismas columnas que cada préstamo. */}
               <div
-                className={`hidden ${COLUMNAS} gap-4 px-5 text-[10px] font-bold uppercase text-gray-400 tracking-wider`}
+                className={`hidden ${conCorregir ? COLUMNAS_AJUSTADA : COLUMNAS} gap-4 px-5 text-[10px] font-bold uppercase text-gray-400 tracking-wider`}
               >
                 {encabezado('articulo_nombre', 'Artículo')}
                 {encabezado('responsable_nombre', 'Responsable')}

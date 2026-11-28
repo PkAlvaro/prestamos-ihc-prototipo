@@ -98,8 +98,7 @@ const CARRERAS_SEED = [
 ]
 
 const ARTICULOS_SEED = [
-  ['Calculadora científica #1', 'Calculadora', 'Casio fx-570, con tapa'],
-  ['Calculadora científica #2', 'Calculadora', 'Casio fx-82'],
+  ['Calculadora científica', 'Calculadora', 'Casio fx-570 o fx-82'],
   ['Calculadora gráfica', 'Calculadora', 'Para cursos de cálculo y estadística'],
   ['Delantal de laboratorio talla S', 'Delantal', 'Algodón, manga larga'],
   ['Delantal de laboratorio talla M', 'Delantal', 'Algodón, manga larga'],
@@ -156,7 +155,7 @@ const INSUMOS_SEED = [
 ]
 
 const COMBOS_SEED = [
-  ['Kit laboratorio', ['Delantal de laboratorio talla M', 'Calculadora científica #1']],
+  ['Kit laboratorio', ['Delantal de laboratorio talla M', 'Calculadora científica']],
   ['Kit presentación', ['Adaptador HDMI a USB-C', 'Cargador USB-C 65W', 'Alargador 3 enchufes']],
   ['Kit dibujo técnico', ['Regla T', 'Escuadras (set)', 'Compás de precisión']],
 ]
