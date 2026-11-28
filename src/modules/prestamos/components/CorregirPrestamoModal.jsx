@@ -1,8 +1,7 @@
 import React, { useMemo, useState } from 'react'
-import { Ban, Package, Replace, Search, X } from 'lucide-react'
+import { Check, Search, X } from 'lucide-react'
 import useEscape from '../hooks/useEscape'
 import { MarcaNuevo } from '../../../novedades'
-import { formatFechaHora } from '../utils/fechas'
 
 const sinTildes = s =>
   String(s ?? '')
@@ -11,21 +10,10 @@ const sinTildes = s =>
     .toLowerCase()
     .trim()
 
-function Opcion({ activa, onClick, icono: Icono, titulo, texto }) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={activa}
-      onClick={onClick}
-      className={`flex-1 text-left rounded-xl border p-3 transition-colors duration-[120ms] cursor-pointer ${activa ? 'border-emerald-500 bg-emerald-50' : 'border-cai-border bg-white hover:bg-gray-50'}`}
-    >
-      <Icono className={`w-4 h-4 mb-1.5 ${activa ? 'text-emerald-700' : 'text-gray-500'}`} />
-      <p className="text-sm font-bold text-cai-black">{titulo}</p>
-      <p className="text-[11px] text-gray-600 mt-0.5">{texto}</p>
-    </button>
-  )
-}
+const MODOS = [
+  ['cambiar', 'Se llevó otro artículo'],
+  ['anular', 'No se llevó nada'],
+]
 
 /**
  * Ajuste 1: corrige un préstamo mal registrado sin inventar una devolución.
@@ -42,6 +30,7 @@ export default function CorregirPrestamoModal({
   const [modo, setModo] = useState('cambiar') // 'cambiar' | 'anular'
   const [busqueda, setBusqueda] = useState('')
   const [elegido, setElegido] = useState(null)
+  const [conMotivo, setConMotivo] = useState(false)
   const [motivo, setMotivo] = useState('')
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -52,7 +41,7 @@ export default function CorregirPrestamoModal({
   const opciones = useMemo(() => {
     const q = sinTildes(busqueda)
     return articulos
-      .filter(a => a.id !== prestamo.articulo_id)
+      .filter(a => a.id !== prestamo.articulo_id && a.stock_disponible > 0)
       .filter(a => !q || sinTildes(`${a.nombre} ${a.categoria ?? ''}`).includes(q))
       .sort(
         (a, b) =>
@@ -60,27 +49,33 @@ export default function CorregirPrestamoModal({
           Number(b.categoria === actual?.categoria) - Number(a.categoria === actual?.categoria) ||
           a.nombre.localeCompare(b.nombre)
       )
-      .slice(0, 6)
+      .slice(0, 4)
   }, [articulos, busqueda, prestamo.articulo_id, actual?.categoria])
+
+  const anular = modo === 'anular'
+  const pideMotivo = anular || conMotivo
 
   const guardar = async () => {
     setError('')
-    if (modo === 'cambiar' && !elegido) {
-      setError('Elige el artículo que realmente se llevó.')
+    if (!anular && !elegido) {
+      setError('Elige el artículo que se llevó.')
       return
     }
-    if (modo === 'anular' && !motivo.trim()) {
-      setError('Escribe por qué se anula, para que quede en el registro.')
+    if (anular && !motivo.trim()) {
+      setError('Escribe por qué se anula.')
       return
     }
     setEnviando(true)
     try {
-      if (modo === 'cambiar') await onCorregir(prestamo, elegido, motivo)
-      else await onAnular(prestamo, motivo)
+      if (anular) await onAnular(prestamo, motivo)
+      else await onCorregir(prestamo, elegido, motivo)
     } finally {
       setEnviando(false)
     }
   }
+
+  const campo =
+    'w-full py-2.5 border border-cai-border rounded-xl text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20'
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
@@ -95,76 +90,66 @@ export default function CorregirPrestamoModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="corregir-titulo"
-        className="relative bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-md sm:mx-4 overflow-hidden max-h-[92dvh] flex flex-col"
+        className="relative bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-sm sm:mx-4 max-h-[92dvh] flex flex-col"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-cai-border">
-          <div className="flex items-center gap-2">
-            <h2 id="corregir-titulo" className="font-bold text-base text-cai-black">
-              Corregir préstamo
+        <div className="px-5 pt-5 pb-4 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2
+              id="corregir-titulo"
+              className="font-bold text-base text-cai-black flex items-center gap-2"
+            >
+              Corregir préstamo <MarcaNuevo novedad="corregir-prestamo" />
             </h2>
-            <MarcaNuevo novedad="corregir-prestamo" />
+            <p className="text-sm text-gray-600 mt-0.5 truncate">
+              {prestamo.articulo_nombre} · {prestamo.estudiante_nombre}
+            </p>
           </div>
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className="w-8 h-8 flex items-center justify-center rounded-full bg-cai-surface border border-cai-border text-gray-500 hover:bg-gray-100 transition-colors cursor-pointer"
+            className="p-1 -m-1 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="overflow-y-auto flex-1 px-6 py-5 space-y-5">
-          <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
-            <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide mb-1">
-              Préstamo anotado
-            </p>
-            <p className="text-sm font-bold text-cai-black">{prestamo.articulo_nombre}</p>
-            <p className="text-xs text-gray-600 mt-0.5">
-              {prestamo.estudiante_nombre} · {prestamo.estudiante_rut}
-            </p>
-            <p className="text-[11px] text-gray-500 mt-0.5">
-              Prestado el {formatFechaHora(prestamo.fecha_prestamo)}
-            </p>
-          </div>
-
-          <div role="radiogroup" aria-label="Qué hay que corregir" className="flex gap-2">
-            <Opcion
-              activa={modo === 'cambiar'}
-              onClick={() => setModo('cambiar')}
-              icono={Replace}
-              titulo="Se llevó otro artículo"
-              texto="Cambiar por el correcto"
-            />
-            <Opcion
-              activa={modo === 'anular'}
-              onClick={() => setModo('anular')}
-              icono={Ban}
-              titulo="No se llevó nada"
-              texto="Anular el préstamo"
-            />
-          </div>
-
-          {modo === 'cambiar' && (
-            <div>
-              <label
-                htmlFor="corregir-busqueda"
-                className="text-xs font-bold text-gray-600 uppercase tracking-wide"
+        <div className="overflow-y-auto flex-1 px-5 pb-4 space-y-4">
+          <div
+            role="radiogroup"
+            aria-label="Qué hay que corregir"
+            className="grid grid-cols-2 p-1 rounded-xl bg-gray-100 text-sm font-semibold"
+          >
+            {MODOS.map(([valor, texto]) => (
+              <button
+                key={valor}
+                type="button"
+                role="radio"
+                aria-checked={modo === valor}
+                onClick={() => {
+                  setModo(valor)
+                  setError('')
+                }}
+                className={`py-2 rounded-lg transition-colors duration-[120ms] cursor-pointer ${modo === valor ? 'bg-white text-cai-black shadow-sm' : 'text-gray-600 hover:text-cai-black'}`}
               >
-                ¿Qué se llevó realmente?
-              </label>
-              <div className="relative mt-2">
+                {texto}
+              </button>
+            ))}
+          </div>
+
+          {!anular && (
+            <div>
+              <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
-                  id="corregir-busqueda"
+                  aria-label="Artículo que se llevó"
                   value={busqueda}
                   onChange={e => setBusqueda(e.target.value)}
-                  placeholder="Buscar artículo, ej: calculadora gráfica"
-                  className="w-full pl-9 pr-3 py-2.5 border border-cai-border rounded-xl text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20"
+                  placeholder="¿Qué se llevó?"
+                  className={`${campo} pl-9 pr-3`}
                 />
               </div>
-              <ul role="listbox" aria-label="Artículos" className="mt-2 space-y-1.5">
+              <ul role="listbox" aria-label="Artículos" className="mt-1">
                 {opciones.map(a => {
-                  const sinStock = a.stock_disponible <= 0
                   const marcado = elegido?.id === a.id
                   return (
                     <li key={a.id}>
@@ -172,57 +157,50 @@ export default function CorregirPrestamoModal({
                         type="button"
                         role="option"
                         aria-selected={marcado}
-                        disabled={sinStock}
                         onClick={() => setElegido(a)}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl border text-left transition-colors duration-[120ms] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${marcado ? 'border-emerald-500 bg-emerald-50' : 'border-cai-border hover:bg-gray-50'}`}
+                        className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-left text-sm transition-colors duration-[120ms] cursor-pointer ${marcado ? 'bg-emerald-50 text-emerald-800 font-semibold' : 'text-cai-black hover:bg-gray-50'}`}
                       >
-                        <Package className="w-4 h-4 text-gray-500 shrink-0" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold text-cai-black truncate">
-                            {a.nombre}
+                        <span className="truncate">{a.nombre}</span>
+                        {marcado ? (
+                          <Check className="w-4 h-4 shrink-0" />
+                        ) : (
+                          <span className="text-xs text-gray-500 shrink-0">
+                            {a.stock_disponible} libre{a.stock_disponible !== 1 ? 's' : ''}
                           </span>
-                          <span className="block text-[11px] text-gray-600">
-                            {sinStock
-                              ? 'Sin unidades libres'
-                              : `${a.stock_disponible} disponible${a.stock_disponible !== 1 ? 's' : ''}`}
-                          </span>
-                        </span>
+                        )}
                       </button>
                     </li>
                   )
                 })}
                 {opciones.length === 0 && (
-                  <li className="text-xs text-gray-500 px-1">Ningún artículo coincide.</li>
+                  <li className="px-3 py-2 text-xs text-gray-500">
+                    Ningún artículo disponible coincide.
+                  </li>
                 )}
               </ul>
             </div>
           )}
 
-          <div>
-            <label
-              htmlFor="corregir-motivo"
-              className="text-xs font-bold text-gray-600 uppercase tracking-wide"
-            >
-              Motivo {modo === 'cambiar' && <span className="normal-case">(opcional)</span>}
-            </label>
+          {pideMotivo ? (
             <input
-              id="corregir-motivo"
+              aria-label="Motivo"
               value={motivo}
               onChange={e => setMotivo(e.target.value)}
               maxLength={200}
-              placeholder={
-                modo === 'cambiar'
-                  ? 'Ej: se anotó la científica, se llevó la gráfica'
-                  : 'Ej: se registró dos veces'
-              }
-              className="mt-2 w-full px-3 py-2.5 border border-cai-border rounded-xl text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20"
+              autoFocus={anular || conMotivo}
+              placeholder={anular ? 'Motivo (ej: se registró dos veces)' : 'Motivo (opcional)'}
+              className={`${campo} px-3`}
             />
-          </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConMotivo(true)}
+              className="text-xs font-semibold text-gray-600 hover:text-cai-black cursor-pointer"
+            >
+              + Agregar motivo
+            </button>
+          )}
 
-          <p className="text-[11px] text-gray-600">
-            No se registra una devolución. El cambio queda en Movimientos del turno y se puede
-            deshacer.
-          </p>
           {error && (
             <p role="alert" className="text-xs font-semibold text-red-600">
               {error}
@@ -230,11 +208,11 @@ export default function CorregirPrestamoModal({
           )}
         </div>
 
-        <div className="px-6 py-4 border-t border-cai-border bg-cai-surface flex gap-2">
+        <div className="px-5 py-4 border-t border-cai-border flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 rounded-xl border border-cai-border bg-white text-sm font-bold text-gray-700 hover:bg-gray-50 transition-colors duration-[120ms] cursor-pointer"
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors duration-[120ms] cursor-pointer"
           >
             Cancelar
           </button>
@@ -242,13 +220,9 @@ export default function CorregirPrestamoModal({
             type="button"
             onClick={guardar}
             disabled={enviando}
-            className={`flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition-colors duration-[120ms] cursor-pointer disabled:opacity-50 ${modo === 'anular' ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+            className={`px-4 py-2.5 rounded-xl text-sm font-bold text-white transition-colors duration-[120ms] cursor-pointer disabled:opacity-50 ${anular ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
           >
-            {modo === 'anular'
-              ? 'Anular préstamo'
-              : elegido
-                ? `Cambiar a ${elegido.nombre}`
-                : 'Guardar corrección'}
+            {anular ? 'Anular préstamo' : 'Guardar corrección'}
           </button>
         </div>
       </div>
