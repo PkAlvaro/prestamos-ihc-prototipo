@@ -321,7 +321,7 @@ describe('API simulada de préstamos', () => {
     const antes = art.stock_total
     await prestamosApi.actualizarArticulo(art.id, { stock_total: antes + 1 })
     await prestamosApi.actualizarArticulo(art.id, { nombre: art.nombre }) // sin cambio de total
-    const [ultimo, ...resto] = await prestamosApi.listarAjustesStock(art.id)
+    const [ultimo, ...resto] = await prestamosApi.listarAjustesStock({ articuloId: art.id })
     expect(ultimo).toMatchObject({ antes, despues: antes + 1 })
     expect(resto.every(a => a.despues !== a.antes)).toBe(true)
   })
@@ -329,15 +329,25 @@ describe('API simulada de préstamos', () => {
   it('los clics seguidos sobre el total se juntan en una fila, y si se anulan se quitan', async () => {
     const art = db.articulos.find(a => a.stock_disponible > 1 && a.id !== db.articulos[0].id)
     const inicial = art.stock_total
-    const filas = async () => (await prestamosApi.listarAjustesStock(art.id)).length
+    const filas = async () => (await prestamosApi.listarAjustesStock({ articuloId: art.id })).length
     const antes = await filas()
     await prestamosApi.actualizarArticulo(art.id, { stock_total: inicial + 1 })
     await prestamosApi.actualizarArticulo(art.id, { stock_total: inicial + 2 })
     await prestamosApi.actualizarArticulo(art.id, { stock_total: inicial + 1 })
-    const [fila] = await prestamosApi.listarAjustesStock(art.id)
+    const [fila] = await prestamosApi.listarAjustesStock({ articuloId: art.id })
     expect(await filas()).toBe(antes + 1)
     expect(fila).toMatchObject({ antes: inicial, despues: inicial + 1 })
     await prestamosApi.actualizarArticulo(art.id, { stock_total: inicial })
     expect(await filas()).toBe(antes) // cambio neto cero: no queda fila
+  })
+
+  it('Stock › Cambios lista todos los ajustes con su artículo y filtra por nombre y días', async () => {
+    const art = db.articulos.find(a => a.nombre.startsWith('Cargador'))
+    await prestamosApi.actualizarArticulo(art.id, { stock_total: art.stock_total + 3 })
+    const todos = await prestamosApi.listarAjustesStock({ dias: 30 })
+    expect(todos[0]).toMatchObject({ articulo_id: art.id, articulo_nombre: art.nombre })
+    const filtrados = await prestamosApi.listarAjustesStock({ q: 'cargador' })
+    expect(filtrados.every(a => a.articulo_nombre.toLowerCase().includes('cargador'))).toBe(true)
+    expect(await prestamosApi.listarAjustesStock({ q: 'zzz' })).toEqual([])
   })
 })

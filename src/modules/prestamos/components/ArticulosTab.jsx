@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import MensajeListaVacia from './MensajeListaVacia'
 import OtrosNombresModal from './OtrosNombresModal'
 import { AvisoPorRevisar } from './DisponibilidadPorRevisar'
-import HistorialStock from './HistorialStock'
+import CambiosStock from './CambiosStock'
 import { MarcaNuevo, useNovedad } from '../../../novedades'
 import useEscape from '../hooks/useEscape'
 import {
@@ -12,6 +12,7 @@ import {
   Minus,
   Layers,
   Inbox,
+  History,
   Search,
   Pencil,
   Check,
@@ -26,6 +27,7 @@ export default function ArticulosTab({ ctx, cn }) {
   const {
     loadPrestamosData,
     activeInventoryTab,
+    prestamosArticulos,
     setShowNuevoArticulo,
     setAjustarStockArticulo,
     setAjustarStockValor,
@@ -151,10 +153,30 @@ export default function ArticulosTab({ ctx, cn }) {
         >
           <Inbox className="w-4 h-4" /> Insumos
         </button>
+        {stockDirecto && (
+          <button
+            onClick={() => navigateToInventoryView('cambios')}
+            className={cn(
+              'px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all',
+              activeInventoryTab === 'cambios'
+                ? 'bg-white shadow-sm text-cai-dark'
+                : 'text-gray-400 hover:text-gray-600'
+            )}
+          >
+            <History className="w-4 h-4" /> Cambios
+            <MarcaNuevo novedad="stock-directo" />
+          </button>
+        )}
       </div>
 
+      {/* Cambios del stock total (ajuste 10) */}
+      {activeInventoryTab === 'cambios' && stockDirecto && (
+        <CambiosStock recarga={prestamosArticulos} />
+      )}
+
       {/* Vista Articulos */}
-      {activeInventoryTab === 'articulos' && (
+      {(activeInventoryTab === 'articulos' ||
+        (activeInventoryTab === 'cambios' && !stockDirecto)) && (
         <div className="space-y-4">
           <div className="flex justify-end gap-2">
             <button
@@ -350,21 +372,13 @@ export default function ArticulosTab({ ctx, cn }) {
                     </p>
                   </div>
                 </div>
-                {stockDirecto ? (
-                  <HistorialStock
-                    articuloId={articulo.id}
-                    total={articulo.stock_total}
-                    marca={<MarcaNuevo novedad="stock-directo" />}
-                  />
-                ) : (
-                  !articulo.reporte_pendiente && (
-                    <button
-                      onClick={() => setReportarDiferenciaDe(articulo)}
-                      className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 hover:text-orange-700 cursor-pointer transition-colors duration-[120ms]"
-                    >
-                      <Eye className="w-3.5 h-3.5" /> Reportar diferencia de disponibilidad
-                    </button>
-                  )
+                {!stockDirecto && !articulo.reporte_pendiente && (
+                  <button
+                    onClick={() => setReportarDiferenciaDe(articulo)}
+                    className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 hover:text-orange-700 cursor-pointer transition-colors duration-[120ms]"
+                  >
+                    <Eye className="w-3.5 h-3.5" /> Reportar diferencia de disponibilidad
+                  </button>
                 )}
               </div>
             ))}

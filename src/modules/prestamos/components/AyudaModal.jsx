@@ -75,7 +75,7 @@ const SECCIONES_AJUSTADA = [
   {
     titulo: 'Inventario',
     texto:
-      'Si lo que ves en el estante no coincide con el sistema, ajusta el total con − / + al elegir el material, o en "Stock". Cada cambio queda en el "Historial de stock". Los formularios de "Stock" avisan qué falta en cada campo sin borrar lo escrito.',
+      'Si lo que ves en el estante no coincide con el sistema, ajusta el total con − / + al elegir el material, o en "Stock". Cada cambio queda en "Stock › Cambios". Los formularios de "Stock" avisan qué falta en cada campo sin borrar lo escrito.',
   },
 ]
 

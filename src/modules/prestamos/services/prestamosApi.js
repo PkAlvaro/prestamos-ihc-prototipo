@@ -505,13 +505,25 @@ export const prestamosApi = {
       return art
     }),
 
-  /** Cambios del stock total de un artículo, el más reciente primero. */
-  listarAjustesStock: async articuloId =>
-    leer(() =>
-      (db.ajustesStock ?? [])
-        .filter(a => a.articulo_id === Number(articuloId))
+  /**
+   * Cambios del stock total, el más reciente primero, con el nombre del artículo.
+   * `q` filtra por artículo; `dias` limita a los últimos N días (null = todos);
+   * `articuloId` deja solo los de ese artículo.
+   */
+  listarAjustesStock: async ({ q = '', dias = null, articuloId = null } = {}) =>
+    leer(() => {
+      const desde = dias ? Date.now() - dias * 24 * 3600 * 1000 : null
+      const texto = sinTildes(q)
+      return (db.ajustesStock ?? [])
+        .map(a => ({
+          ...a,
+          articulo_nombre: articuloPorId(a.articulo_id)?.nombre ?? 'Artículo eliminado',
+        }))
+        .filter(a => articuloId == null || a.articulo_id === Number(articuloId))
+        .filter(a => !desde || new Date(a.fecha).getTime() >= desde)
+        .filter(a => !texto || sinTildes(a.articulo_nombre).includes(texto))
         .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id)
-    ),
+    }),
 
   eliminarArticulo: async (id, { forzoso = false } = {}) =>
     mutar(() => {

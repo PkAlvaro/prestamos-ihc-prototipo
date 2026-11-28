@@ -24,7 +24,7 @@ export const DEFAULT_PRESTAMOS_TAB = 'escaneo'
 export const PRESTAMOS_SCANNER_MODES = ['prestamo', 'insumo']
 export const DEFAULT_PRESTAMOS_SCANNER_MODE = 'prestamo'
 
-export const PRESTAMOS_INVENTORY_VIEWS = ['articulos', 'insumos']
+export const PRESTAMOS_INVENTORY_VIEWS = ['articulos', 'insumos', 'cambios']
 export const DEFAULT_PRESTAMOS_INVENTORY_VIEW = 'articulos'
 
 export function normalizeOption(value, allowedValues, fallback) {

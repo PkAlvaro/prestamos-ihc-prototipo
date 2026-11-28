@@ -191,7 +191,7 @@ export const NOVEDADES_PRESTAMOS = [
     titulo: 'Ajustar el total ahí mismo, con historial',
     porque: 'Reportar una diferencia que el mismo miembro puede corregir era un paso de más.',
     pista:
-      'Al elegir un material, su total se ajusta con − / + sin ir a Stock. En Stock, «Historial de stock» muestra cada cambio.',
+      'Al elegir un material, su total se ajusta con − / + sin ir a Stock. Cada cambio queda en Stock › Cambios.',
     preparar: prepararStockDirecto,
   },
   {
