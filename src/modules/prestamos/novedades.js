@@ -14,4 +14,9 @@ export const NOVEDADES_PRESTAMOS = [
   { id: 'contraste', numero: 6, titulo: 'Botones y textos con más contraste' },
   { id: 'hora-prestamo', numero: 8, titulo: 'Hora exacta junto a "hace…"' },
   { id: 'pasar-prestamo', numero: 9, titulo: '"Transferir" pasa a "Pasar a otra persona"' },
+  {
+    id: 'recordatorio-vencidos',
+    numero: 10,
+    titulo: 'Recordar por correo a quienes tienen vencidos, con vista previa y confirmación',
+  },
 ]

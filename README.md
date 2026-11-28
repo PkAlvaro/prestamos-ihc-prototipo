@@ -93,14 +93,15 @@ análisis de hallazgos.
 
 | Ajuste | Hallazgo | Qué cambia |
 |---|---|---|
-| 1 | No se podía corregir un préstamo (4 de 4 devolvieron y volvieron a prestar) | **Corregir** en cada préstamo: *se llevó otro artículo* (cambia por el correcto) o *no se llevó nada* (anula, con motivo). No inventa una devolución; queda en Movimientos del turno y se puede deshacer. |
+| 1 | No se podía corregir un préstamo (4 de 4 devolvieron y volvieron a prestar) | **Corregir** (lápiz) en cada préstamo: *se llevó otro artículo* (cambia por el correcto) o *no se llevó nada* (anula, con motivo). No inventa una devolución; queda en Movimientos del turno y se puede deshacer. |
 | 2 | El lápiz parecía "editar" pero era para notas | Ícono de nota y texto "Agregar nota" siempre visible. |
 | 3 | Dos «Catalina Pizarro» y se elegía adivinando | Cada persona muestra carrera y préstamos activos, y un aviso si hay otra con nombre parecido; la tarjeta de la persona elegida muestra su RUT. |
 | 5 | Cambios bruscos al elegir («¿ya seleccioné el material?») | Aviso "Atendiendo a…" y "… agregado al préstamo", y el artículo recién agregado se resalta un momento. |
 | 6 | Botón de confirmar y textos con poco contraste | Botones verdes y grises del texto con contraste AA (solo modo claro). |
 | 7 | «Calculadora científica #1 / #2» separadas | Una sola «Calculadora científica». Es un cambio de datos: aplica a ambas versiones. |
 | 8 | "Hace un momento" en préstamos de horas distintas | La última hora se cuenta en minutos ("hace 20 min"). |
-| 9 | «¿Para qué sirve traspasar?» | "Transferir" pasa a **Pasar a otra persona**, con explicación. |
+| 9 | «¿Para qué sirve traspasar?» | "Transferir" pasa a **Pasar a otra persona** (en el menú ⋯), con explicación. |
+| 10 | Pedido del equipo: avisar a quienes no han devuelto | **Recordar por correo** en Vencidos (a todos o por persona): se elige a quién, se ve el correo tal como llegará y se confirma antes de enviar (uno por préstamo, como el sistema real). En Mailing, *Notificar* pasa por el mismo flujo. |
 
 Código: catálogo en `src/modules/prestamos/novedades.js`; capa de versiones en `src/novedades/`
 (`useNovedad`, `SoloConMejora`, `novedadActiva`, `MarcaNuevo`); corrección en

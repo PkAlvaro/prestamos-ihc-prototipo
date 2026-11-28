@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../../auth'
 import { prestamosApi } from '../services/prestamosApi'
+import { useNovedad } from '../../../novedades'
 
 const MOD_COLOR = '#16A34A'
 
@@ -163,7 +164,9 @@ function EditEmailCell({ prestamo, onSaved }) {
 const normalizeStr = s => (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 function RecordatoriosView({ ctx }) {
-  const { prestamosVencidos, loadPrestamosData } = ctx
+  const { prestamosVencidos, loadPrestamosData, setRecordatorioModal } = ctx
+  // Ajuste 10: antes de enviar se ve el mensaje y se confirma
+  const { activa: conVistaPrevia } = useNovedad('recordatorio-vencidos')
   const [selected, setSelected] = useState(new Set())
   const [sending, setSending] = useState(false)
   const [result, setResult] = useState(null)
@@ -225,6 +228,10 @@ function RecordatoriosView({ ctx }) {
 
   async function handleEnviar() {
     if (!someSelected) return
+    if (conVistaPrevia) {
+      setRecordatorioModal({ preseleccion: [...selected] })
+      return
+    }
     setSending(true)
     setResult(null)
     try {
@@ -375,7 +382,11 @@ function RecordatoriosView({ ctx }) {
               ) : (
                 <Send className="w-4 h-4" />
               )}
-              {sending ? 'Enviando…' : `Notificar (${selected.size})`}
+              {sending
+                ? 'Enviando…'
+                : conVistaPrevia
+                  ? `Revisar y enviar (${selected.size})`
+                  : `Notificar (${selected.size})`}
             </button>
           </div>
 

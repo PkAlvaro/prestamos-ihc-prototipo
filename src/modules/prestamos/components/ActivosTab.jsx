@@ -14,6 +14,7 @@ import {
   Pencil,
   StickyNote,
   MoreHorizontal,
+  Mail,
   Check,
   Wallet,
 } from 'lucide-react'
@@ -283,7 +284,10 @@ function MenuMas({ children }) {
 
 /** Bloque de una persona: su cabecera con el resumen y, debajo, cada uno de sus préstamos. */
 function GrupoPersona({ prestamos, tab, cn, ctx }) {
-  const { handleAbrirDevolverTodo } = ctx
+  const { handleAbrirDevolverTodo, setRecordatorioModal } = ctx
+  const { activa: conRecordatorio } = useNovedad('recordatorio-vencidos')
+  const vencidosConCorreo =
+    tab === 'vencidos' && conRecordatorio && !!(prestamos[0].estudiante_email || '').trim()
   const persona = prestamos[0]
   const totalMultas = prestamos.reduce((suma, p) => suma + (p.multa_calculada || 0), 0)
   const conArriendo = prestamos.some(p => p.cobro_arriendo_pendiente)
@@ -316,15 +320,26 @@ function GrupoPersona({ prestamos, tab, cn, ctx }) {
             </span>
           )}
         </div>
-        {prestamos.length > 1 && (
-          <button
-            onClick={() => handleAbrirDevolverTodo(prestamos)}
-            className="px-3 py-1.5 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer"
-            title="Devolver de una vez todos los préstamos de esta persona"
-          >
-            <CornerDownLeft className="w-3 h-3" /> Devolver todo ({prestamos.length})
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {vencidosConCorreo && (
+            <button
+              onClick={() => setRecordatorioModal({ preseleccion: prestamos.map(p => p.id) })}
+              className="px-2.5 py-1.5 text-gray-700 hover:bg-gray-100 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer"
+              title="Enviarle un recordatorio por correo, con vista previa"
+            >
+              <Mail className="w-3.5 h-3.5" /> Recordar
+            </button>
+          )}
+          {prestamos.length > 1 && (
+            <button
+              onClick={() => handleAbrirDevolverTodo(prestamos)}
+              className="px-3 py-1.5 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer"
+              title="Devolver de una vez todos los préstamos de esta persona"
+            >
+              <CornerDownLeft className="w-3 h-3" /> Devolver todo ({prestamos.length})
+            </button>
+          )}
+        </div>
       </header>
       <div className="divide-y divide-gray-100">
         {prestamos.map(p => (
@@ -350,8 +365,10 @@ export default function ActivosTab({ ctx, cn, SortIcon }) {
     filteredPrestamosData,
     movimientosTurno,
     handleRevertirMovimiento,
+    setRecordatorioModal,
   } = ctx
   const { activa: conCorregir } = useNovedad('corregir-prestamo')
+  const { activa: conRecordatorio } = useNovedad('recordatorio-vencidos')
   const encabezado = (col, texto) => (
     <button
       onClick={() => handlePrestamosSort(col)}
@@ -368,12 +385,23 @@ export default function ActivosTab({ ctx, cn, SortIcon }) {
           <h2 className="text-xl font-bold text-cai-dark">
             {prestamosTab === 'activos' ? 'Activos' : 'Vencidos'}
           </h2>
-          <button
-            onClick={loadPrestamosData}
-            className="px-4 py-2 bg-white/70 border border-gray-100 rounded-xl text-xs font-semibold flex gap-2 items-center hover:bg-white transition-colors"
-          >
-            <RefreshCw className={cn('w-3.5 h-3.5', isLoading && 'animate-spin')} /> Actualizar
-          </button>
+          <div className="flex items-center gap-2">
+            {conRecordatorio && prestamosTab === 'vencidos' && prestamosVencidos.length > 0 && (
+              <button
+                onClick={() => setRecordatorioModal({ preseleccion: null })}
+                className="px-4 py-2 bg-white border border-gray-300 rounded-xl text-xs font-bold text-gray-700 flex gap-2 items-center hover:bg-gray-50 transition-colors cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5" /> Recordar por correo
+                <MarcaNuevo novedad="recordatorio-vencidos" />
+              </button>
+            )}
+            <button
+              onClick={loadPrestamosData}
+              className="px-4 py-2 bg-white/70 border border-gray-100 rounded-xl text-xs font-semibold flex gap-2 items-center hover:bg-white transition-colors"
+            >
+              <RefreshCw className={cn('w-3.5 h-3.5', isLoading && 'animate-spin')} /> Actualizar
+            </button>
+          </div>
         </div>
 
         {/* Barra de búsqueda */}

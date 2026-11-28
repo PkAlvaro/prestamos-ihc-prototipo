@@ -17,6 +17,7 @@ import DevolverLoteModal from './DevolverLoteModal'
 import ConfirmDialog from './ConfirmDialog'
 import ConfirmarDevolucionModal from './ConfirmarDevolucionModal'
 import CorregirPrestamoModal from './CorregirPrestamoModal'
+import RecordatorioVencidosModal from './RecordatorioVencidosModal'
 import { PonerEnEsperaBoton } from './AtencionesEnEspera'
 import {
   NuevoArticuloForm,
@@ -132,6 +133,14 @@ export default function PrestamosModals({ ctx }) {
           modal={ctx.transferirModal}
           onConfirm={ctx.handleConfirmarTransferir}
           onClose={() => ctx.setTransferirModal(null)}
+        />
+      )}
+      {ctx.recordatorioModal && (
+        <RecordatorioVencidosModal
+          prestamos={ctx.prestamosVencidos ?? []}
+          preseleccion={ctx.recordatorioModal.preseleccion}
+          onEnviar={ctx.handleEnviarRecordatorios}
+          onClose={() => ctx.setRecordatorioModal(null)}
         />
       )}
       {ctx.corregirModal && (

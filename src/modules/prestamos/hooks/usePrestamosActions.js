@@ -749,6 +749,26 @@ export function usePrestamosActions() {
     }
   }
 
+  // --- RECORDATORIO POR CORREO A VENCIDOS (ajuste 10) ---
+
+  const [recordatorioModal, setRecordatorioModal] = useState(null) // { preseleccion } | null
+
+  const handleEnviarRecordatorios = async ids => {
+    try {
+      const { enviados, sin_email } = await prestamosApi.notificarVencidos(ids)
+      toast.success(
+        `Se enviaron ${enviados} correo${enviados !== 1 ? 's' : ''}` +
+          (sin_email ? `; ${sin_email} sin correo registrado` : '')
+      )
+      setRecordatorioModal(null)
+      await loadPrestamosData()
+      return true
+    } catch (e) {
+      toast.error('No se pudieron enviar: ' + mensajeDeError(e))
+      return false
+    }
+  }
+
   // --- CORREGIR UN PRÉSTAMO REGISTRADO (ajuste 1) ---
   // Devuelven true si se guardó (el modal se cierra) o false (queda abierto).
 
@@ -1183,6 +1203,9 @@ export function usePrestamosActions() {
     setTransferirModal,
     handleAbrirTransferir,
     handleConfirmarTransferir,
+    recordatorioModal,
+    setRecordatorioModal,
+    handleEnviarRecordatorios,
     corregirModal,
     setCorregirModal,
     handleCorregirArticulo,
