@@ -3,7 +3,8 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { NovedadesProvider, MarcaNuevo, SoloConMejora, ControlesNovedades } from '..'
 import { actualizarEstado, novedadActiva } from '../estado'
-import { NOVEDADES_PRESTAMOS } from '../../modules/prestamos/novedades'
+import { GRUPOS_AJUSTES, NOVEDADES_PRESTAMOS } from '../../modules/prestamos/novedades'
+import { PRESTAMOS_TABS } from '../../core/routing'
 import { haceCuanto } from '../../modules/prestamos/utils/fechas'
 import MovimientosTurno from '../../modules/prestamos/components/MovimientosTurno'
 
@@ -13,11 +14,17 @@ const conVersiones = ui =>
 beforeEach(() => act(() => actualizarEstado({ modo: 'ajustada', marcas: true })))
 
 describe('versiones Testeada / Ajustada', () => {
-  it('el catálogo tiene ids únicos con número y título', () => {
+  it('el catálogo tiene ids únicos con número, título, motivo, grupo y pantalla', () => {
     const ids = NOVEDADES_PRESTAMOS.map(n => n.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const n of NOVEDADES_PRESTAMOS) {
-      expect(n).toMatchObject({ numero: expect.any(Number), titulo: expect.any(String) })
+      expect(n).toMatchObject({
+        numero: expect.any(Number),
+        titulo: expect.any(String),
+        porque: expect.any(String),
+      })
+      expect(GRUPOS_AJUSTES).toContain(n.grupo)
+      expect(PRESTAMOS_TABS).toContain(n.tab)
     }
   })
 

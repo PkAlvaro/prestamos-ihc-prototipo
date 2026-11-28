@@ -1,12 +1,13 @@
 import React from 'react'
 import { Navigate, Route, Routes, useNavigate, Link } from 'react-router-dom'
-import { ClipboardList, Smartphone, FlaskConical } from 'lucide-react'
+import { ArrowRight, ClipboardList, Smartphone, FlaskConical } from 'lucide-react'
 import { ThemeProvider } from './core/theme'
 import { ROUTE_PATHS, buildPrestamosPath } from './core/routing'
 import { DemoAuthProvider } from './modules/auth'
 import { PrestamosProvider, PrestamosPage, PrestamosAutorregistroPage } from './modules/prestamos'
-import { NOVEDADES_PRESTAMOS } from './modules/prestamos/novedades'
+import { GRUPOS_AJUSTES, NOVEDADES_PRESTAMOS } from './modules/prestamos/novedades'
 import { NovedadesProvider } from './novedades'
+import { actualizarEstado } from './novedades/estado'
 
 function AvisoPrototipo() {
   return (
@@ -14,6 +15,56 @@ function AvisoPrototipo() {
       <FlaskConical className="w-3.5 h-3.5 text-cai-yellow" />
       Prototipo académico · datos ficticios
     </div>
+  )
+}
+
+/**
+ * Cambios tras el testeo, agrupados por tarea. Cada uno dice qué cambió, por qué
+ * (el hallazgo del testeo) y lleva a la pantalla donde se ve, en la versión ajustada.
+ */
+function ListaCambios() {
+  return (
+    <section aria-labelledby="cambios-titulo" className="mt-10">
+      <h2
+        id="cambios-titulo"
+        className="text-xs font-bold uppercase tracking-widest text-cai-black"
+      >
+        Cambios tras el testeo
+      </h2>
+      <p className="text-xs text-cai-gray mt-1 mb-4">
+        {NOVEDADES_PRESTAMOS.length} ajustes a partir de las pruebas con 4 personas (SUS 53).
+        Compáralos con el interruptor <strong>Testeada / Ajustada</strong> del panel.
+      </p>
+      <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
+        {GRUPOS_AJUSTES.map(grupo => (
+          <div key={grupo}>
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+              {grupo}
+            </h3>
+            <ul className="-mx-2">
+              {NOVEDADES_PRESTAMOS.filter(n => n.grupo === grupo).map(n => (
+                <li key={n.id}>
+                  <Link
+                    to={buildPrestamosPath(n.tab)}
+                    onClick={() => actualizarEstado({ modo: 'ajustada' })}
+                    className="group flex items-start gap-3 px-2 py-2 rounded-lg hover:bg-white transition-colors duration-150"
+                  >
+                    <span className="mt-0.5 w-6 shrink-0 text-xs font-bold text-mod-prestamos tabular-nums">
+                      {n.numero}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-cai-black">{n.titulo}</span>
+                      <span className="block text-xs text-cai-gray">{n.porque}</span>
+                    </span>
+                    <ArrowRight className="mt-0.5 w-4 h-4 shrink-0 text-gray-300 group-hover:text-mod-prestamos transition-colors duration-150" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -55,27 +106,7 @@ function Inicio() {
             </Link>
           ))}
         </div>
-        <section aria-labelledby="cambios-titulo" className="mt-10">
-          <h2
-            id="cambios-titulo"
-            className="text-xs font-bold uppercase tracking-widest text-cai-black"
-          >
-            Cambios tras el testeo
-          </h2>
-          <p className="text-xs text-cai-gray mt-1 mb-3">
-            Compáralos en el panel con el interruptor <strong>Testeada / Ajustada</strong>.
-          </p>
-          <ol className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-cai-black">
-            {NOVEDADES_PRESTAMOS.map(n => (
-              <li key={n.id} className="flex gap-2">
-                <span className="w-5 shrink-0 text-right font-bold text-mod-prestamos tabular-nums">
-                  {n.numero}
-                </span>
-                <span>{n.titulo}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <ListaCambios />
         <ul className="mt-8 text-xs text-cai-gray space-y-1">
           <li>· RUT de prueba: cualquiera de la pestaña Estudiantes, o uno nuevo.</li>
           <li>
