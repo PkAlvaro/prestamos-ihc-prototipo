@@ -25,7 +25,7 @@ describe('versiones Testeada / Ajustada', () => {
     conVersiones(<MarcaNuevo novedad="corregir-prestamo" />)
     expect(screen.getByText('Ajuste 1')).toHaveProperty(
       'title',
-      'Ajuste 1: Corregir un préstamo registrado'
+      'Ajuste 1: Corregir un préstamo sin registrar una devolución'
     )
     act(() => actualizarEstado({ marcas: false }))
     expect(screen.queryByText('Ajuste 1')).toBeNull()

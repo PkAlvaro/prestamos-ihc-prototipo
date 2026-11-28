@@ -55,6 +55,27 @@ function Inicio() {
             </Link>
           ))}
         </div>
+        <section aria-labelledby="cambios-titulo" className="mt-10">
+          <h2
+            id="cambios-titulo"
+            className="text-xs font-bold uppercase tracking-widest text-cai-black"
+          >
+            Cambios tras el testeo
+          </h2>
+          <p className="text-xs text-cai-gray mt-1 mb-3">
+            Compáralos en el panel con el interruptor <strong>Testeada / Ajustada</strong>.
+          </p>
+          <ol className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-cai-black">
+            {NOVEDADES_PRESTAMOS.map(n => (
+              <li key={n.id} className="flex gap-2">
+                <span className="w-5 shrink-0 text-right font-bold text-mod-prestamos tabular-nums">
+                  {n.numero}
+                </span>
+                <span>{n.titulo}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
         <ul className="mt-8 text-xs text-cai-gray space-y-1">
           <li>· RUT de prueba: cualquiera de la pestaña Estudiantes, o uno nuevo.</li>
           <li>
