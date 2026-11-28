@@ -186,7 +186,9 @@ export default function EscaneoTab({ ctx, cn }) {
           <div className="mb-6">
             <div className="flex items-center justify-between gap-3 mb-2">
               <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
-                Escaneo universal (TUC, persona o material)
+                {gruposBarra
+                  ? 'Escaneo universal (RUT, nombre o material)'
+                  : 'Escaneo universal (TUC, persona o material)'}
               </label>
               <button
                 onClick={handleAbrirIngresoManual}
@@ -227,7 +229,7 @@ export default function EscaneoTab({ ctx, cn }) {
                   }}
                   placeholder={
                     gruposBarra
-                      ? 'TUC, RUT o material…'
+                      ? 'RUT, nombre o material…'
                       : 'Escanea TUC, o busca una persona (nombre o RUT) o un material…'
                   }
                   className={`flex-1 px-5 py-4 bg-white/50 rounded-xl outline-none focus:bg-white focus:ring-2 text-base font-semibold transition-all placeholder:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed ${
@@ -389,7 +391,7 @@ export default function EscaneoTab({ ctx, cn }) {
                   <p className="text-[9px] font-bold text-gray-400 uppercase">Estudiante</p>
                   <p className="font-semibold text-sm text-cai-dark truncate">
                     {estudianteEscaneado?.nombre ||
-                      (identidadClara ? 'Esperando TUC o RUT...' : 'Esperando TUC...')}
+                      (identidadClara ? 'Esperando RUT...' : 'Esperando TUC...')}
                   </p>
                   {identidadClara && estudianteEscaneado && (
                     <p className="text-[11px] font-mono text-gray-600 truncate flex items-center gap-1">

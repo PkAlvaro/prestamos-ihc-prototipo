@@ -95,8 +95,8 @@ en el orden en que aparecen en el inicio, agrupados por tarea.
 
 | Ajuste | Grupo | Hallazgo | Qué cambia |
 |---|---|---|---|
-| 1 | Prestar | Dos «Catalina Pizarro» y se elegía adivinando | Cada persona muestra carrera y préstamos activos, y un aviso si hay otra con nombre parecido; la tarjeta de la persona elegida muestra su RUT y, sin persona, dice «Esperando TUC o RUT». |
-| 2 | Prestar | «¿Por qué aparecen materiales junto a personas?» | En la barra única, **Personas** y **Materiales** tienen su color e ícono. Se parte por el RUT: con números van primero las personas; con letras, los materiales (el nombre es respaldo). El texto guía queda en «TUC, RUT o material…». La barra única se mantiene: es parte central del sistema. |
+| 1 | Prestar | Dos «Catalina Pizarro» y se elegía adivinando | Cada persona muestra carrera y préstamos activos, y un aviso si hay otra con nombre parecido; la tarjeta de la persona elegida muestra su RUT y, sin persona, dice «Esperando RUT». |
+| 2 | Prestar | «¿Por qué aparecen materiales junto a personas?» | En la barra única, **Personas** y **Materiales** tienen su color e ícono. Se parte por el RUT: con números van primero las personas; con letras, los materiales (el nombre es respaldo). El texto guía queda en «RUT, nombre o material…» (la TUC trae el RUT: nombrarla aparte es redundante). La barra única se mantiene: es parte central del sistema. |
 | 3 | Prestar | Cambios bruscos al elegir («¿ya seleccioné el material?») | Aviso "Atendiendo a…" y "… agregado al préstamo", y el artículo recién agregado se resalta un momento. |
 | 4 | Prestar | «Calculadora científica #1 / #2» separadas | Una sola «Calculadora científica». Es un cambio de datos: aplica a ambas versiones. |
 | 5 | Corregir y devolver | No se podía corregir un préstamo (4 de 4 devolvieron y volvieron a prestar) | **Corregir** (lápiz) en cada préstamo: *se llevó otro artículo* (cambia por el correcto) o *no se llevó nada* (anula, con motivo). No inventa una devolución; queda en Movimientos de hoy y se puede deshacer. |

@@ -38,7 +38,7 @@ const SECCIONES_AJUSTADA = [
   {
     titulo: 'Prestar',
     texto:
-      'En "Nuevo préstamo", escanea la TUC o escribe el nombre o RUT de la persona en la barra. Luego busca cada artículo: entiende nombres habituales ("bata" encuentra los delantales). Cada vez que eliges a alguien o agregas algo, aparece un aviso. Termina con "Realizar Préstamo".',
+      'En "Nuevo préstamo", escribe o escanea el RUT de la persona (o busca su nombre) en la barra. Luego busca cada artículo: entiende nombres habituales ("bata" encuentra los delantales). Cada vez que eliges a alguien o agregas algo, aparece un aviso. Termina con "Realizar Préstamo".',
   },
   {
     titulo: 'Elegir a la persona correcta',
