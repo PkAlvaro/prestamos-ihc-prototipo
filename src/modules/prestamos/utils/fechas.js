@@ -11,7 +11,7 @@ export function formatFechaHora(iso) {
 
 /**
  * "hace 3 días", "hace 5 h", "hace 20 min": cuánto lleva prestado. Con
- * `porMinuto` (ajuste 10) la última hora se cuenta en minutos; sin él, todo lo
+ * `porMinuto` (ajuste 11) la última hora se cuenta en minutos; sin él, todo lo
  * de la última hora es "hace un momento", como en la versión testeada.
  */
 export function haceCuanto(

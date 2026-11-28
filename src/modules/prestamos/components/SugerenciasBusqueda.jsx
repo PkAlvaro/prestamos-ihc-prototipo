@@ -116,10 +116,24 @@ function FilaPersona({ persona, resaltado, onElegir, onResaltar, activos, homoni
   )
 }
 
-function Grupo({ titulo, cantidad, children, marca = null }) {
+// Ajuste 3: cada grupo con su color e ícono, para distinguirlos de un vistazo
+const ESTILO_GRUPO = {
+  Personas: { icono: User, clase: 'bg-blue-50 text-blue-800 border-l-4 border-l-blue-400' },
+  Materiales: {
+    icono: Package,
+    clase: 'bg-emerald-50 text-emerald-800 border-l-4 border-l-emerald-400',
+  },
+}
+
+function Grupo({ titulo, cantidad, children, marca = null, distinguir = false }) {
+  const estilo = distinguir ? ESTILO_GRUPO[titulo] : null
+  const Icono = estilo?.icono
   return (
     <div role="group" aria-label={titulo}>
-      <p className="px-5 py-1.5 bg-cai-surface border-b border-cai-border text-[10px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
+      <p
+        className={`px-5 py-1.5 border-b border-cai-border text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${estilo ? estilo.clase : 'bg-cai-surface text-gray-500'}`}
+      >
+        {Icono && <Icono className="w-3.5 h-3.5" />}
         {titulo} ({cantidad}) {marca}
       </p>
       {children}
@@ -127,22 +141,30 @@ function Grupo({ titulo, cantidad, children, marca = null }) {
   )
 }
 
-/** Lista plana en el orden en que se muestran (personas, luego materiales), para el teclado. */
-export const itemsDeBusqueda = (personas, materiales) => [
-  ...personas.map(p => ({ tipo: 'persona', valor: p })),
-  ...materiales.map(m => ({ tipo: 'material', valor: m })),
-]
+/** ¿Lo escrito parece un RUT (o parte de uno)? Entonces van primero las personas. */
+export const pareceRut = texto => /^[0-9][0-9.\-\sKk]*$/.test(String(texto ?? '').trim())
 
 /**
- * Resultados de la barra principal agrupados en «Personas» (nombre y RUT) y
- * «Materiales» (nombre y disponibilidad), Si lo escrito coincide con
- * ambos, se ven las dos secciones y el encargado elige el registro que corresponde.
+ * Lista plana en el orden en que se muestran, para el teclado. Por defecto
+ * personas y luego materiales; con `materialesPrimero`, al revés.
+ */
+export const itemsDeBusqueda = (personas, materiales, materialesPrimero = false) => {
+  const p = personas.map(valor => ({ tipo: 'persona', valor }))
+  const m = materiales.map(valor => ({ tipo: 'material', valor }))
+  return materialesPrimero ? [...m, ...p] : [...p, ...m]
+}
+
+/**
+ * Resultados de la barra principal agrupados en «Personas» (RUT y nombre) y
+ * «Materiales» (nombre y disponibilidad). Si lo escrito coincide con ambos, se
+ * ven las dos secciones y el encargado elige el registro que corresponde.
  * ↑/↓ mueven el resaltado y Enter elige.
  */
 export default function SugerenciasBusqueda({
   personas,
   activosPorPersona = {},
   materiales,
+  materialesPrimero = false,
   resaltado,
   setResaltado,
   onPersona,
@@ -150,45 +172,70 @@ export default function SugerenciasBusqueda({
 }) {
   // Ajuste 1: carrera, préstamos activos y aviso de nombres parecidos
   const { activa: detalle } = useNovedad('identidad-persona')
+  // Ajuste 2: grupos con color propio y, si no es un RUT, materiales primero
+  const { activa: distinguir } = useNovedad('grupos-barra')
   const repetidos = {}
   for (const p of personas)
     repetidos[nombreCorto(p.nombre)] = (repetidos[nombreCorto(p.nombre)] || 0) + 1
   const marcaIdentidad = <MarcaNuevo novedad="identidad-persona" />
+  const marcaGrupos = <MarcaNuevo novedad="grupos-barra" />
+  const alReves = distinguir && materialesPrimero
+  const inicioPersonas = alReves ? materiales.length : 0
+  const inicioMateriales = alReves ? 0 : personas.length
+
+  const grupoPersonas = personas.length > 0 && (
+    <Grupo
+      key="personas"
+      titulo="Personas"
+      cantidad={personas.length}
+      distinguir={distinguir}
+      marca={
+        <>
+          {detalle && marcaIdentidad}
+          {distinguir && marcaGrupos}
+        </>
+      }
+    >
+      {personas.map((p, i) => (
+        <FilaPersona
+          key={p.id}
+          persona={p}
+          detalle={detalle}
+          activos={activosPorPersona[p.id] || 0}
+          homonimo={(repetidos[nombreCorto(p.nombre)] || 0) > 1}
+          resaltado={resaltado === inicioPersonas + i}
+          onElegir={onPersona}
+          onResaltar={() => setResaltado(inicioPersonas + i)}
+        />
+      ))}
+    </Grupo>
+  )
+  const grupoMateriales = materiales.length > 0 && (
+    <Grupo
+      key="materiales"
+      titulo="Materiales"
+      cantidad={materiales.length}
+      distinguir={distinguir}
+    >
+      {materiales.map((art, i) => (
+        <FilaMaterial
+          key={art.id}
+          art={art}
+          resaltado={resaltado === inicioMateriales + i}
+          onElegir={onMaterial}
+          onResaltar={() => setResaltado(inicioMateriales + i)}
+        />
+      ))}
+    </Grupo>
+  )
+
   return (
     <div
       role="listbox"
       aria-label="Resultados de búsqueda"
       className="absolute top-[100%] left-0 right-0 mt-2 rounded-xl shadow-xl overflow-hidden z-50 bg-white border border-cai-border max-h-[60vh] overflow-y-auto"
     >
-      {personas.length > 0 && (
-        <Grupo titulo="Personas" cantidad={personas.length} marca={detalle && marcaIdentidad}>
-          {personas.map((p, i) => (
-            <FilaPersona
-              key={p.id}
-              persona={p}
-              detalle={detalle}
-              activos={activosPorPersona[p.id] || 0}
-              homonimo={(repetidos[nombreCorto(p.nombre)] || 0) > 1}
-              resaltado={resaltado === i}
-              onElegir={onPersona}
-              onResaltar={() => setResaltado(i)}
-            />
-          ))}
-        </Grupo>
-      )}
-      {materiales.length > 0 && (
-        <Grupo titulo="Materiales" cantidad={materiales.length}>
-          {materiales.map((art, i) => (
-            <FilaMaterial
-              key={art.id}
-              art={art}
-              resaltado={resaltado === personas.length + i}
-              onElegir={onMaterial}
-              onResaltar={() => setResaltado(personas.length + i)}
-            />
-          ))}
-        </Grupo>
-      )}
+      {alReves ? [grupoMateriales, grupoPersonas] : [grupoPersonas, grupoMateriales]}
     </div>
   )
 }

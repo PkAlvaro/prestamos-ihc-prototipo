@@ -23,7 +23,7 @@ describe('ayuda', () => {
       /cai@caiuc\.cl/
     )
     expect(screen.getByText('Si alguien tiene que esperar')).toBeTruthy()
-    expect(screen.getByText('Ajuste 11')).toBeTruthy()
+    expect(screen.getByText('Ajuste 12')).toBeTruthy()
   })
 
   it('en la versión testeada mantiene la ayuda original', () => {

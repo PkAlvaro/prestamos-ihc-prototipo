@@ -3,7 +3,7 @@
  * numeración sigue el orden en que se muestran (por grupo); cada id se usa con
  * `useNovedad`, `SoloConMejora`, `novedadActiva` y `MarcaNuevo`.
  *
- * El ajuste 3 (una sola «Calculadora científica» en vez de #1 y #2) es de datos,
+ * El ajuste 4 (una sola «Calculadora científica» en vez de #1 y #2) es de datos,
  * no de interfaz: está en `mock/seed.js`, aplica a ambas versiones y solo
  * aparece en la lista del inicio (no lleva marca).
  */
@@ -32,6 +32,12 @@ async function prepararPrestamoEnCurso(ctx) {
   if (!p || !art) return false
   await ctx.handleScan(p.estudiante_rut)
   ctx.handleAgregarArticulo(art)
+}
+
+function prepararGruposBarra(ctx) {
+  // "ca" coincide con personas (por nombre) y con materiales: se ven los dos grupos
+  ctx.setSmartInput('ca')
+  ctx.smartInputRef?.current?.focus()
 }
 
 function prepararStockCalculadoras(ctx) {
@@ -83,8 +89,19 @@ export const NOVEDADES_PRESTAMOS = [
     preparar: prepararBusquedaCatalina,
   },
   {
-    id: 'confirmar-seleccion',
+    id: 'grupos-barra',
     numero: 2,
+    grupo: 'Prestar',
+    tab: 'escaneo',
+    titulo: 'Personas y materiales distinguibles en la barra',
+    porque: '«¿Por qué aparecen materiales junto a personas?»',
+    pista:
+      'Cada grupo tiene su color. Con un RUT van primero las personas; con letras, los materiales.',
+    preparar: prepararGruposBarra,
+  },
+  {
+    id: 'confirmar-seleccion',
+    numero: 3,
     grupo: 'Prestar',
     tab: 'escaneo',
     titulo: 'Aviso al elegir persona o agregar artículo',
@@ -95,7 +112,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'calculadoras',
-    numero: 3,
+    numero: 4,
     grupo: 'Prestar',
     tab: 'articulos',
     titulo: 'Una sola «Calculadora científica»',
@@ -105,7 +122,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'corregir-prestamo',
-    numero: 4,
+    numero: 5,
     grupo: 'Corregir y devolver',
     tab: 'activos',
     titulo: 'Corregir un préstamo sin registrar una devolución',
@@ -116,7 +133,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'pasar-prestamo',
-    numero: 5,
+    numero: 6,
     grupo: 'Corregir y devolver',
     tab: 'activos',
     titulo: '"Pasar a otra persona" en vez de "Transferir"',
@@ -126,7 +143,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'nota-prestamo',
-    numero: 6,
+    numero: 7,
     grupo: 'Corregir y devolver',
     tab: 'activos',
     titulo: 'Notas con su propio ícono, distinto de editar',
@@ -136,7 +153,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'movimientos-hoy',
-    numero: 7,
+    numero: 8,
     grupo: 'Corregir y devolver',
     tab: 'activos',
     titulo: '"Movimientos de hoy" en vez de "del turno"',
@@ -145,7 +162,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'recordatorio-vencidos',
-    numero: 8,
+    numero: 9,
     grupo: 'Vencidos',
     tab: 'vencidos',
     titulo: 'Recordar por correo, editable y con vista previa',
@@ -156,7 +173,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'contraste',
-    numero: 9,
+    numero: 10,
     grupo: 'General',
     tab: 'escaneo',
     titulo: 'Más contraste en botones y textos',
@@ -167,7 +184,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'hora-prestamo',
-    numero: 10,
+    numero: 11,
     grupo: 'General',
     tab: 'activos',
     titulo: '"Hace 20 min" en vez de "hace un momento"',
@@ -177,7 +194,7 @@ export const NOVEDADES_PRESTAMOS = [
   },
   {
     id: 'ayuda',
-    numero: 11,
+    numero: 12,
     grupo: 'General',
     tab: 'escaneo',
     titulo: 'Ayuda actualizada',

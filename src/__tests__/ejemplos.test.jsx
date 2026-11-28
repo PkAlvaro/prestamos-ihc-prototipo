@@ -31,6 +31,10 @@ const ESPERA = {
   'identidad-persona': () =>
     screen.getAllByText(/Nombre parecido a otra persona/).length > 0 &&
     screen.getAllByText(/\d préstamos? activos?/).length > 0,
+  'grupos-barra': () => {
+    const grupos = screen.getAllByRole('group').map(g => g.getAttribute('aria-label'))
+    return grupos[0] === 'Materiales' && grupos.includes('Personas')
+  },
   'confirmar-seleccion': () =>
     screen.getByText(/agregado al préstamo/) &&
     screen.getByRole('button', { name: /Realizar Préstamo/ }),

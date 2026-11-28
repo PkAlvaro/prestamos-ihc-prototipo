@@ -75,7 +75,7 @@ function VistaPreviaCorreo({ persona }) {
 }
 
 /**
- * Ajuste 8: recordatorio por correo a quienes tienen préstamos vencidos, uno por
+ * Ajuste 9: recordatorio por correo a quienes tienen préstamos vencidos, uno por
  * persona con todos sus préstamos, con vista previa y confirmación antes de enviar.
  * `preseleccion` son ids de préstamos: se eligen las personas que los tienen.
  */

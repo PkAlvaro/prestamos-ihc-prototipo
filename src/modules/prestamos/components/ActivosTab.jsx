@@ -24,7 +24,7 @@ const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
 // filas queden alineadas, haya o no botones distintos en cada una.
 const COLUMNAS =
   'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_13rem]'
-// Corregir + Pasar a otra persona + Devolver (ajustes 4 y 5)
+// Corregir + Pasar a otra persona + Devolver (ajustes 5 y 6)
 const COLUMNAS_AJUSTADA =
   'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_25rem]'
 

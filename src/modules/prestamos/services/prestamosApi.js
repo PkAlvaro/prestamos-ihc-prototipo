@@ -842,7 +842,7 @@ export const prestamosApi = {
     }),
 
   /**
-   * Ajuste 4: corrige el artículo de un préstamo abierto (se anotó el que no era).
+   * Ajuste 5: corrige el artículo de un préstamo abierto (se anotó el que no era).
    * No pasa por una devolución: el préstamo conserva su fecha y queda una
    * corrección en Movimientos de hoy, que se puede revertir.
    */
@@ -883,7 +883,7 @@ export const prestamosApi = {
     }),
 
   /**
-   * Ajuste 4: anula un préstamo registrado por error (no se llevó nada). No es
+   * Ajuste 5: anula un préstamo registrado por error (no se llevó nada). No es
    * una devolución: no cobra multa ni aparece como devuelto, y se puede revertir.
    */
   anularPrestamo: async (prestamoId, { motivo }) =>
@@ -1303,7 +1303,7 @@ export const prestamosApi = {
     }),
 
   /**
-   * Ajuste 8: un recordatorio por persona con todos sus préstamos vencidos (el
+   * Ajuste 9: un recordatorio por persona con todos sus préstamos vencidos (el
    * sistema real envía uno por préstamo). El asunto es el de `asuntoRecordatorio`.
    */
   notificarVencidosPorPersona: async estudianteIds =>
@@ -1335,7 +1335,7 @@ export const prestamosApi = {
     }),
 
   /**
-   * Ajuste 8: recordatorio a una persona con asunto y mensaje escritos (o
+   * Ajuste 9: recordatorio a una persona con asunto y mensaje escritos (o
    * editados) por el encargado. Las respuestas llegan a cai@caiuc.cl.
    */
   enviarRecordatorioPersona: async (estudianteId, { asunto, mensaje }) =>

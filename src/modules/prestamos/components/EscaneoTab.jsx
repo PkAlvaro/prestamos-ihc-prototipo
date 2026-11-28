@@ -17,7 +17,7 @@ import InsumoRow from './InsumoRow'
 import { MarcaNuevo, useNovedad } from '../../../novedades'
 import useSubmitGuard from '../hooks/useSubmitGuard'
 import AtencionesEnEspera, { PonerEnEsperaBoton } from './AtencionesEnEspera'
-import SugerenciasBusqueda, { itemsDeBusqueda } from './SugerenciasBusqueda'
+import SugerenciasBusqueda, { itemsDeBusqueda, pareceRut } from './SugerenciasBusqueda'
 import { AvisoPorRevisar } from './DisponibilidadPorRevisar'
 
 const CameraScanner = lazy(() => import('./CameraScanner'))
@@ -76,7 +76,7 @@ export default function EscaneoTab({ ctx, cn }) {
 
   const totalUnidades = articulosEscaneados.reduce((sum, a) => sum + a.cantidad, 0)
   const { activa: identidadClara } = useNovedad('identidad-persona')
-  // Ajuste 2: lo recién agregado al carrito se resalta un momento
+  // Ajuste 3: lo recién agregado al carrito se resalta un momento
   const { activa: resaltarAgregado } = useNovedad('confirmar-seleccion')
   const [recienAgregado, setRecienAgregado] = useState(null)
   const cantidadesPrevias = React.useRef({})
@@ -98,7 +98,10 @@ export default function EscaneoTab({ ctx, cn }) {
     return cuenta
   }, [prestamosActivos])
   // Resultados de personas y materiales navegables con ↑/↓ y Enter
-  const itemsBusqueda = itemsDeBusqueda(personasSugeridas, filteredSuggestions)
+  // Ajuste 2: se parte por el RUT; si lo escrito no es un RUT, van primero los materiales
+  const { activa: gruposBarra } = useNovedad('grupos-barra')
+  const materialesPrimero = gruposBarra && !pareceRut(smartInput)
+  const itemsBusqueda = itemsDeBusqueda(personasSugeridas, filteredSuggestions, materialesPrimero)
   const [resaltado, setResaltado] = useState(0)
   React.useEffect(() => setResaltado(0), [personasSugeridas, filteredSuggestions])
   const elegirItem = item =>
@@ -222,7 +225,11 @@ export default function EscaneoTab({ ctx, cn }) {
                       await handleScan(searchValue)
                     }
                   }}
-                  placeholder="Escanea TUC, o busca una persona (nombre o RUT) o un material…"
+                  placeholder={
+                    gruposBarra
+                      ? 'TUC, RUT o material…'
+                      : 'Escanea TUC, o busca una persona (nombre o RUT) o un material…'
+                  }
                   className={`flex-1 px-5 py-4 bg-white/50 rounded-xl outline-none focus:bg-white focus:ring-2 text-base font-semibold transition-all placeholder:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed ${
                     searchRutNormalizado
                       ? 'border-2 border-emerald-300 focus:border-emerald-400 focus:ring-emerald-500/20'
@@ -254,6 +261,7 @@ export default function EscaneoTab({ ctx, cn }) {
                   resaltado={resaltado}
                   setResaltado={setResaltado}
                   activosPorPersona={activosPorPersona}
+                  materialesPrimero={materialesPrimero}
                   onPersona={handleSeleccionarPersona}
                   onMaterial={handleSuggestionClick}
                 />
@@ -381,9 +389,7 @@ export default function EscaneoTab({ ctx, cn }) {
                   <p className="text-[9px] font-bold text-gray-400 uppercase">Estudiante</p>
                   <p className="font-semibold text-sm text-cai-dark truncate">
                     {estudianteEscaneado?.nombre ||
-                      (identidadClara
-                        ? 'Elige a la persona: TUC, RUT o nombre'
-                        : 'Esperando TUC...')}
+                      (identidadClara ? 'Esperando TUC o RUT...' : 'Esperando TUC...')}
                   </p>
                   {identidadClara && estudianteEscaneado && (
                     <p className="text-[11px] font-mono text-gray-600 truncate flex items-center gap-1">

@@ -33,7 +33,7 @@ const SECCIONES_TESTEADA = [
   },
 ]
 
-/** Ajuste 11: ayuda de la versión ajustada, ordenada por tarea. */
+/** Ajuste 12: ayuda de la versión ajustada, ordenada por tarea. */
 const SECCIONES_AJUSTADA = [
   {
     titulo: 'Prestar',
