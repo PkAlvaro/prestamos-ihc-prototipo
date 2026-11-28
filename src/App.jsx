@@ -20,29 +20,25 @@ function Inicio() {
     {
       to: buildPrestamosPath(),
       icono: ClipboardList,
-      titulo: 'Panel de préstamos (staff)',
-      texto:
-        'Lo que usa el equipo en el mesón: escanear la TUC, prestar y devolver artículos, multas, inventario, reportes.',
+      titulo: 'Panel del mesón',
+      texto: 'Prestar, devolver, multas e inventario.',
     },
     {
       to: ROUTE_PATHS.autorregistro,
       icono: Smartphone,
-      titulo: 'Autorregistro (estudiante)',
-      texto:
-        'Formulario que abre el estudiante desde su celular (QR del mesón) para registrarse y aceptar el uso de sus datos.',
+      titulo: 'Autorregistro',
+      texto: 'El formulario que el estudiante abre en su celular.',
     },
   ]
   return (
     <div className="min-h-screen bg-cai-surface flex flex-col items-center justify-center px-4 py-12">
       <div className="max-w-3xl w-full">
         <p className="text-xs font-bold uppercase tracking-widest text-mod-prestamos mb-2">
-          Prototipo · Interacción Humano-Computador
+          Prototipo · IHC
         </p>
         <h1 className="text-3xl font-black text-cai-black mb-3">Módulo de Préstamos</h1>
         <p className="text-sm text-cai-gray mb-8 max-w-xl">
-          Copia de la interfaz del sistema de préstamos, con las mejoras del curso ya integradas,
-          funcionando sin servidor. Todos los datos son ficticios, se guardan solo en este navegador
-          y no se envía ningún correo.
+          Funciona en tu navegador con datos ficticios. No se envía ningún correo.
         </p>
         <div className="grid sm:grid-cols-2 gap-4">
           {opciones.map(({ to, icono: Icono, titulo, texto }) => (
@@ -58,16 +54,11 @@ function Inicio() {
           ))}
         </div>
         <ul className="mt-8 text-xs text-cai-gray space-y-1">
+          <li>· RUT de prueba: cualquiera de la pestaña Estudiantes, o uno nuevo.</li>
           <li>
-            · RUT de prueba para escanear: elige uno en la pestaña <em>Estudiantes</em>, o ingresa
-            uno nuevo para ver el registro con consentimiento.
+            · Código de verificación: <strong>123456</strong>.
           </li>
-          <li>
-            · Código de verificación por correo: siempre <strong>123456</strong>.
-          </li>
-          <li>
-            · Arriba a la derecha puedes cambiar el rol (Admin / Miembro) y reiniciar los datos.
-          </li>
+          <li>· Rol y reinicio de datos: arriba a la derecha.</li>
         </ul>
       </div>
     </div>
