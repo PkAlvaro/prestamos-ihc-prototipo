@@ -39,17 +39,17 @@ describe('recordatorio por correo a vencidos', () => {
         onClose={() => {}}
       />
     )
+    expect(screen.getByText('Sin correo')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Ver mensaje/ }))
     expect(
       screen.getByText('Préstamo vencido: Calculadora gráfica, multa acumulada · CAi UC')
     ).toBeTruthy()
-    expect(screen.getByText('Sin correo registrado')).toBeTruthy()
-    expect(screen.getByText('2 de 3 elegidos')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar (2)' }))
     expect(onEnviar).not.toHaveBeenCalled()
-    expect(screen.getByText(/1 préstamo sin correo registrado no se incluye/)).toBeTruthy()
+    expect(screen.getByText(/No se puede deshacer/)).toBeTruthy()
 
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: /Enviar 2 correos/ })))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Enviar 2 correos' })))
     expect(onEnviar).toHaveBeenCalledWith([1, 2])
   })
 
@@ -62,6 +62,6 @@ describe('recordatorio por correo a vencidos', () => {
         onClose={() => {}}
       />
     )
-    expect(screen.getByText('1 de 3 elegidos')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Continuar (1)' })).toBeTruthy()
   })
 })
