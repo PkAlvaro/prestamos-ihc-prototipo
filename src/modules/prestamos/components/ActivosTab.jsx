@@ -13,7 +13,7 @@ import {
   Search,
   Pencil,
   StickyNote,
-  Wrench,
+  MoreHorizontal,
   Check,
   Wallet,
 } from 'lucide-react'
@@ -24,9 +24,9 @@ const formatPesos = n => `$${(n ?? 0).toLocaleString('es-CL')}`
 // filas queden alineadas, haya o no botones distintos en cada una.
 const COLUMNAS =
   'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_13rem]'
-// Con "Corregir" (ajuste 1) caben tres botones
+// Corregir + menú ⋯ + Devolver (ajuste 1)
 const COLUMNAS_AJUSTADA =
-  'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_22rem]'
+  'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_16rem]'
 
 /** Agrupa los préstamos por persona conservando el orden en que aparecen. */
 function agruparPorPersona(prestamos) {
@@ -53,7 +53,6 @@ function PrestamoFila({ p, tab, cn, ctx }) {
   const vencidos = tab === 'vencidos'
   const { activa: conCorregir } = useNovedad('corregir-prestamo')
   const { activa: notaClara } = useNovedad('nota-prestamo')
-  const { activa: pasarClaro } = useNovedad('pasar-prestamo')
   const nota = getComentario(p)
 
   return (
@@ -171,49 +170,113 @@ function PrestamoFila({ p, tab, cn, ctx }) {
         </div>
       </div>
       {/* Acciones */}
-      <div className="flex flex-wrap justify-end gap-2">
-        {conCorregir && (
+      {conCorregir ? (
+        <div className="flex items-center justify-end gap-1">
           <button
             onClick={() => setCorregirModal(p)}
-            className="relative px-3 py-1.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer"
+            className="relative px-2.5 py-1.5 text-gray-700 hover:bg-gray-100 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer"
             title="Se anotó otro artículo o no se llevó nada"
           >
-            <MarcaNuevo novedad="corregir-prestamo" flotante />
-            <Wrench className="w-3 h-3" /> Corregir
+            <Pencil className="w-3.5 h-3.5" /> Corregir
+            <MarcaNuevo novedad="corregir-prestamo" />
           </button>
-        )}
-        {!vencidos && (
-          <button
-            onClick={() => handleAbrirTransferir(p)}
-            className={cn(
-              'relative px-3 py-1.5 bg-white border text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer',
-              pasarClaro
-                ? 'border-gray-300 hover:bg-gray-50 text-gray-700'
-                : 'border-gray-200 hover:bg-gray-50 text-gray-600'
-            )}
-            title={
-              pasarClaro
-                ? 'Otra persona se queda con el préstamo y deja su TUC en lugar de la anterior'
-                : 'Transferir a otro estudiante (canje de TUC)'
-            }
-          >
-            {pasarClaro && <MarcaNuevo novedad="pasar-prestamo" flotante />}
-            <ArrowLeftRight className="w-3 h-3" />{' '}
-            {pasarClaro ? 'Pasar a otra persona' : 'Transferir'}
-          </button>
-        )}
-        <button
-          onClick={() => handleDevolver(p)}
-          className={cn(
-            'px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer',
-            vencidos
-              ? 'bg-orange-100 hover:bg-orange-200 text-orange-700'
-              : 'bg-emerald-500 hover:bg-emerald-600 text-white'
+          {!vencidos && (
+            <MenuMas>
+              {cerrar => (
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    cerrar()
+                    handleAbrirTransferir(p)
+                  }}
+                  className="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-50 cursor-pointer"
+                >
+                  <span className="flex items-center gap-1.5 text-sm font-semibold text-cai-black">
+                    <ArrowLeftRight className="w-3.5 h-3.5" /> Pasar a otra persona
+                    <MarcaNuevo novedad="pasar-prestamo" />
+                  </span>
+                  <span className="block text-[11px] text-gray-600 mt-0.5">
+                    Otra persona deja su TUC y se queda con el préstamo
+                  </span>
+                </button>
+              )}
+            </MenuMas>
           )}
+          <div className="ml-1">
+            <BotonDevolver p={p} vencidos={vencidos} cn={cn} onDevolver={handleDevolver} />
+          </div>
+        </div>
+      ) : (
+        <div className="flex justify-end gap-2">
+          {!vencidos && (
+            <button
+              onClick={() => handleAbrirTransferir(p)}
+              className="px-3 py-1.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer"
+              title="Transferir a otro estudiante (canje de TUC)"
+            >
+              <ArrowLeftRight className="w-3 h-3" /> Transferir
+            </button>
+          )}
+          <BotonDevolver p={p} vencidos={vencidos} cn={cn} onDevolver={handleDevolver} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function BotonDevolver({ p, vencidos, cn, onDevolver }) {
+  return (
+    <button
+      onClick={() => onDevolver(p)}
+      className={cn(
+        'px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors duration-[120ms] cursor-pointer',
+        vencidos
+          ? 'bg-orange-100 hover:bg-orange-200 text-orange-700'
+          : 'bg-emerald-500 hover:bg-emerald-600 text-white'
+      )}
+    >
+      <CornerDownLeft className="w-3 h-3" /> Devolver
+    </button>
+  )
+}
+
+/** Menú "⋯" con acciones poco frecuentes del préstamo. `children(cerrar)` dibuja sus ítems. */
+function MenuMas({ children }) {
+  const [abierto, setAbierto] = React.useState(false)
+  const ref = React.useRef(null)
+  React.useEffect(() => {
+    if (!abierto) return
+    const cerrar = e => {
+      if (ref.current && !ref.current.contains(e.target)) setAbierto(false)
+    }
+    const escape = e => e.key === 'Escape' && setAbierto(false)
+    document.addEventListener('mousedown', cerrar)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('mousedown', cerrar)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [abierto])
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setAbierto(v => !v)}
+        aria-haspopup="menu"
+        aria-expanded={abierto}
+        aria-label="Más acciones"
+        title="Más acciones"
+        className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors duration-[120ms] cursor-pointer"
+      >
+        <MoreHorizontal className="w-4 h-4" />
+      </button>
+      {abierto && (
+        <div
+          role="menu"
+          className="absolute right-0 top-[calc(100%+4px)] z-20 w-64 p-1 rounded-xl bg-white border border-cai-border shadow-xl"
         >
-          <CornerDownLeft className="w-3 h-3" /> Devolver
-        </button>
-      </div>
+          {children(() => setAbierto(false))}
+        </div>
+      )}
     </div>
   )
 }
